@@ -45,7 +45,7 @@ public class XTSRules {
     public static boolean reloadServerProperties() {
         return (boolean) XTSExtensionServer.settingsManager().getCarpetRule("reloadServerProperties").value();
     }
-    
+
     private static boolean enabledRestartServerCommand() {
         String value = (String) XTSExtensionServer.settingsManager().getCarpetRule("restartServerCommand").value();
         return !value.equalsIgnoreCase("false");
@@ -66,5 +66,9 @@ public class XTSRules {
 
     public static String restartServerScriptPath() {
         return (String) XTSExtensionServer.settingsManager().getCarpetRule("restartServerScriptPath").value();
+    }
+
+    public static boolean enabledSections() {
+        return (boolean) XTSExtensionServer.settingsManager().getCarpetRule("enabledSections").value();
     }
 }

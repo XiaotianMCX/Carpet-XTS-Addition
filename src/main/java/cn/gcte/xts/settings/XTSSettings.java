@@ -57,4 +57,9 @@ public class XTSSettings {
     )
     public static String restartServerScriptPath = "none";
 
+
+    @Rule(
+            categories = {RuleCategory.EXPERIMENTAL, XTS}
+    )
+    public static boolean enabledSections = false;
 }

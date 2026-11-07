@@ -11,6 +11,9 @@
   "carpet.rule.tpCommandCollection.name": "TP Command Collection",
   "carpet.rule.betterArmorTrims.name": "Better Armor Trims",
   "carpet.rule.betterArmorTrims.desc": "Make armor trims great again.\nPiglins will not attack players wearing gold-trimmed armor.",
+  "carpet.rule.enableSections.name": "Enable Sections",
+  "carpet.rule.enableSections.desc": "Enable sections.\nIt can enable the specific settings for each sections.",
+
   "carpet.rule.reloadServerProperties.name": "Reload Command Reload Server Properties",
   "carpet.rule.reloadServerProperties.desc": "Using '/reload' command can reload most of the properties in 'server.properties'.",
   "carpet.rule.restartServerCommand.name": "Restart Server Command",
