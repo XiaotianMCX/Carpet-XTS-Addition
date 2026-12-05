@@ -2,11 +2,14 @@ package xiaotianmcx.serverrender.impl;
 
 import net.minecraft.server.network.ServerPlayerConnection;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.ColorRGBA;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
+import xiaotianmcx.serverrender.ColoredRender;
 import xiaotianmcx.serverrender.FakeEntity;
 import xiaotianmcx.serverrender.ServerRender;
 
@@ -22,7 +25,7 @@ import java.util.Set;
  *
  * @author XiaotianMCX
  */
-public class SphereRender implements ServerRender {
+public class SphereRender implements ColoredRender {
 
     private static final BlockState EDGE_STATE = Blocks.LIGHT.defaultBlockState();
     private static final float THICKNESS = 0.02f;
@@ -31,7 +34,7 @@ public class SphereRender implements ServerRender {
 
     private final Vec3 center;
     private final double radius;
-    private final int color;
+    private int color;
     private final ResourceKey<Level> dimension;
     private final AABB bounds;
     private final FakeEntity[] edges;
@@ -207,6 +210,16 @@ public class SphereRender implements ServerRender {
         if (dx >= dy && dx >= dz) return new Vec3(len, THICKNESS, THICKNESS);
         if (dy >= dx && dy >= dz) return new Vec3(THICKNESS, len, THICKNESS);
         return new Vec3(THICKNESS, THICKNESS, len);
+    }
+
+    @Override
+    public ColorRGBA getColor() {
+        return new ColorRGBA(color);
+    }
+
+    @Override
+    public void setColor(@NotNull ColorRGBA color) {
+        this.color = color.rgba();
     }
 
     private record Segment(Vec3 from, Vec3 to) {}

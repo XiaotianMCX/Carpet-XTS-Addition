@@ -79,4 +79,11 @@ public final class SectionRulesManager {
     public static boolean enabled() {
         return XTSRules.enabledSections();
     }
+
+    public @Nullable Section getSection(String name) {
+        return sectionToRules.keySet().stream()
+                .filter(section -> section.name().equals(name))
+                .findFirst()
+                .orElse(null);
+    }
 }

@@ -5,6 +5,7 @@ import carpet.CarpetServer;
 import carpet.api.settings.SettingsManager;
 import carpet.utils.Translations;
 import cn.gcte.xts.features.playercontrol.PlayerControl;
+import cn.gcte.xts.features.section.SectionCommand;
 import cn.gcte.xts.features.properties.ServerPropertiesHotReload;
 import cn.gcte.xts.features.restart.RestartCommand;
 import cn.gcte.xts.features.restart.RestartManager;
@@ -59,6 +60,7 @@ public class XTSExtensionServer implements CarpetExtension {
         PlayerControl.registerCommand(dispatcher, commandBuildContext);
         TPCollection.registerCommands(dispatcher, commandBuildContext);
         RestartCommand.register(dispatcher, commandBuildContext);
+        SectionCommand.registerCommand(dispatcher);
     }
 
     @Override

@@ -17,7 +17,7 @@ import java.util.Collection;
  * <p>Lifecycle:</p>
  * <pre>{@code
  * ServerRender r = new AABBRender(box, 0x40FF00FF, level.dimension());
- * r.renderTo(player.connection);   // register a viewer
+ * r.renderTo(player.connection);   // registerCommand a viewer
  * r.renderStart();                 // start sending (or r.renderStop() to pause)
  * r.removeRender(player.connection);// unregister the viewer, packets are removed
  * }</pre>
