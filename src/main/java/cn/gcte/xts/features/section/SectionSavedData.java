@@ -48,10 +48,14 @@ public class SectionSavedData extends SavedData {
     public void put(Section section) {
         sections.put(section.name(), section);
         setDirty();
+
+        SectionRenderManager.getInstance().reload();
     }
 
     public void remove(String name) {
         if (sections.remove(name) != null) setDirty();
+
+        SectionRenderManager.getInstance().reload();
     }
 
     public static @NotNull SectionSavedData get(ServerLevel level) {
