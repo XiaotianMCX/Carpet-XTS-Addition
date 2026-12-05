@@ -1,5 +1,7 @@
 package xiaotianmcx.serverrender;
 
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 import xiaotianmcx.serverrender.impl.ServerRenderCollectionImpl;
 
 import java.util.Collection;
@@ -19,7 +21,8 @@ public interface ServerRenderCollection extends Collection<ServerRender>, Server
      *
      * @return a new empty collection
      */
-    static ServerRenderCollection create() {
+    @Contract(" -> new")
+    static @NotNull ServerRenderCollection create() {
         return new ServerRenderCollectionImpl();
     }
 }

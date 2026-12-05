@@ -2,13 +2,15 @@ package xiaotianmcx.serverrender.impl;
 
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.network.ServerPlayerConnection;
+import net.minecraft.util.ColorRGBA;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
+import xiaotianmcx.serverrender.ColoredRender;
 import xiaotianmcx.serverrender.FakeEntity;
-import xiaotianmcx.serverrender.ServerRender;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -21,13 +23,13 @@ import java.util.Set;
  *
  * @author XiaotianMCX
  */
-public class AABBRender implements ServerRender {
+public class AABBRender implements ColoredRender {
 
     private static final BlockState EDGE_STATE = Blocks.LIGHT.defaultBlockState();
     private static final float THICKNESS = 0.02f;
 
     private final AABB box;
-    private final int color;
+    private int color;
     private final ResourceKey<Level> dimension;
     private final FakeEntity[] edges;
     private final Set<ServerPlayerConnection> viewers = new HashSet<>();
@@ -189,11 +191,21 @@ public class AABBRender implements ServerRender {
         return e.from.distanceTo(e.to);
     }
 
+    @Override
+    public ColorRGBA getColor() {
+        return new ColorRGBA(color);
+    }
+
+    @Override
+    public void setColor(ColorRGBA color) {
+        this.color = color.rgba();
+    }
+
     private enum Axis { X, Y, Z }
 
     private record Edge(Vec3 from, Vec3 to, Axis axis) {}
 
-    private List<Edge> buildEdges() {
+    private @NotNull List<Edge> buildEdges() {
         double x0 = box.minX, y0 = box.minY, z0 = box.minZ;
         double x1 = box.maxX, y1 = box.maxY, z1 = box.maxZ;
         List<Edge> e = new ArrayList<>(12);

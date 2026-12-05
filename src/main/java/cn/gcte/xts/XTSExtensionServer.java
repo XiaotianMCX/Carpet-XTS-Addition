@@ -5,6 +5,7 @@ import carpet.CarpetServer;
 import carpet.api.settings.SettingsManager;
 import carpet.utils.Translations;
 import cn.gcte.xts.features.playercontrol.PlayerControl;
+import cn.gcte.xts.features.section.SectionCommand;
 import cn.gcte.xts.features.section.SectionRenderManager;
 import cn.gcte.xts.features.tpcollection.HomeManager;
 import cn.gcte.xts.features.tpcollection.TPCollection;
@@ -53,6 +54,7 @@ public class XTSExtensionServer implements CarpetExtension {
     public void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher, final CommandBuildContext commandBuildContext) {
         PlayerControl.registerCommand(dispatcher, commandBuildContext);
         TPCollection.registerCommands(dispatcher, commandBuildContext);
+        SectionCommand.registerCommand(dispatcher);
     }
 
     @Override

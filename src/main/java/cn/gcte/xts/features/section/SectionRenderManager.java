@@ -1,14 +1,19 @@
 package cn.gcte.xts.features.section;
 
 import carpet.CarpetServer;
+import cn.gcte.xts.api.rulesection.v0.SectionRulesManager;
 import cn.gcte.xts.api.section.v0.Section;
 import cn.gcte.xts.api.section.v0.impl.AABBSection;
 import cn.gcte.xts.api.section.v0.impl.SphereSection;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ColorRGBA;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
+import xiaotianmcx.serverrender.ColoredRender;
 import xiaotianmcx.serverrender.ServerRender;
 import xiaotianmcx.serverrender.impl.AABBRender;
 import xiaotianmcx.serverrender.impl.SphereRender;
@@ -143,7 +148,7 @@ public final class SectionRenderManager {
         MinecraftServer server = CarpetServer.minecraft_server;
         if (server == null) return false;
 
-        Section section = SectionSavedData.get(server.overworld()).get(name);
+        Section section = SectionRulesManager.getInstance().getSection(name);
         if (section == null) return false;
 
         ServerRender render = createRender(section);
@@ -178,7 +183,7 @@ public final class SectionRenderManager {
 
     private static ServerRender createRender(Section section) {
         if (section instanceof AABBSection aabb) {
-            return createBox(aabb.name(), aabb.section(), aabb.renderColor().rgba(), section.dimension());
+            return createBox(aabb.section(), aabb.renderColor().rgba(), section.dimension());
         }
         if (section instanceof SphereSection sphere) {
             return new SphereRender(sphere.center(), sphere.radius(), sphere.renderColor().rgba(), section.dimension());
@@ -186,7 +191,8 @@ public final class SectionRenderManager {
         return null;
     }
 
-    private static ServerRender createBox(String name, AABB box, int color, ResourceKey<Level> dim) {
+    @Contract("_, _, _ -> new")
+    private static @NotNull ServerRender createBox(AABB box, int color, ResourceKey<Level> dim) {
         try {
             return new AABBRender(box, color, dim);
         } catch (Throwable t) {
@@ -194,8 +200,50 @@ public final class SectionRenderManager {
         }
     }
 
-    private static boolean isSameDimension(ServerRender render, ResourceKey<Level> dim) {
+    private static boolean isSameDimension(@NotNull ServerRender render, ResourceKey<Level> dim) {
         ResourceKey<Level> rDim = render.dimension();
         return rDim == null || rDim.equals(dim);
+    }
+
+    public void showAll(ServerPlayer p, Integer colorRGBA) {
+        for (Map.Entry<String, ServerRender> e : renders.entrySet()) {
+            if (hidden.contains(e.getKey())) continue;
+            if (isSameDimension(e.getValue(), p.level().dimension())) {
+                if (colorRGBA != null && e instanceof ColoredRender coloredRender) {
+                    coloredRender.setColor(new ColorRGBA(colorRGBA));
+                }
+                e.getValue().renderTo(p.connection);
+            }
+        }
+    }
+
+    public void showAll(ServerPlayer p) {
+        showAll(p, null);
+    }
+
+    public int activeCount(ServerPlayer p) {
+        int count = 0;
+        for (Map.Entry<String, ServerRender> e : renders.entrySet()) {
+            if (hidden.contains(e.getKey())) continue;
+            if (isSameDimension(e.getValue(), p.level().dimension())) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public void hideAll(ServerPlayer p) {
+        for (Map.Entry<String, ServerRender> e : renders.entrySet()) {
+            if (hidden.contains(e.getKey())) continue;
+            if (isSameDimension(e.getValue(), p.level().dimension())) {
+                e.getValue().removeRender(p.connection);
+            }
+        }
+    }
+
+    public void forget(String name) {
+        hidden.remove(name);
+        ServerRender r = renders.remove(name);
+        if (r != null) r.renderStop();
     }
 }
