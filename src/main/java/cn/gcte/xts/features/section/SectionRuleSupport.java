@@ -1,0 +1,87 @@
+package cn.gcte.xts.features.section;
+
+import carpet.CarpetServer;
+import cn.gcte.xts.api.rulesection.v0.RuleAccess;
+import cn.gcte.xts.api.rulesection.v0.impl.SynchronizedRules;
+import cn.gcte.xts.api.section.v0.Section;
+import com.mojang.logging.LogUtils;
+import net.minecraft.world.level.storage.LevelResource;
+import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Map;
+import java.util.function.BiConsumer;
+
+public final class SectionRuleSupport {
+
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final String SECTIONS_DIR = "sections";
+
+    private SectionRuleSupport() {}
+
+    public static void loadSectionRules(BiConsumer<Section, RuleAccess> addSections) {
+        if (CarpetServer.minecraft_server == null) return;
+
+        Map<String, Section> sections = SectionSavedData.get(
+                CarpetServer.minecraft_server.overworld()
+        ).sections();
+
+        if (sections.isEmpty()) return;
+
+        // <world>/sections/<name>.conf
+        Path sectionsDir = CarpetServer.minecraft_server
+                .getWorldPath(LevelResource.ROOT)
+                .resolve(SECTIONS_DIR);
+
+        for (Section section : sections.values()) {
+            RuleAccess rules = new SynchronizedRules();
+            Path file = sectionsDir.resolve(section.name() + ".conf");
+
+            if (Files.exists(file)) {
+                parseFile(file, rules);
+            }
+
+            addSections.accept(section, rules);
+        }
+
+        LOGGER.info("[XTS] Loaded {} section(s) with rule overrides", sections.size());
+    }
+
+    private static void parseFile(Path file, RuleAccess rules) {
+        try (BufferedReader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                int idx = line.indexOf('=');
+                if (idx <= 0) continue;
+
+                String key = line.substring(0, idx).trim();
+                String val = line.substring(idx + 1).trim();
+                if (key.isEmpty()) continue;
+
+                rules.setRuleValue(key, parseValue(val));
+            }
+        } catch (IOException e) {
+            LOGGER.warn("[XTS] Failed to read section rules: {}", file, e);
+        }
+    }
+
+    private static Object parseValue(@NotNull String raw) {
+        if (raw.equalsIgnoreCase("true")) return Boolean.TRUE;
+        if (raw.equalsIgnoreCase("false")) return Boolean.FALSE;
+
+        try {
+            return Integer.parseInt(raw);
+        } catch (NumberFormatException ignored) {}
+
+        try {
+            return Double.parseDouble(raw);
+        } catch (NumberFormatException ignored) {}
+
+        return raw;
+    }
+}
