@@ -2,7 +2,6 @@ package cn.gcte.xts.mixin.section.tis;
 
 import cn.gcte.xts.api.rulesection.v0.SectionRulesManager;
 import cn.gcte.xts.rules.XTSRules;
-import cn.gcte.xts.util.unsafe.CallbackInfoUtil;
 import com.moulberry.mixinconstraints.annotations.IfModLoaded;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -26,7 +25,7 @@ public abstract class ObserverNoDetection {
             at = @At("HEAD"),
             cancellable = true,
             require = 0,
-            order = 900
+            order = 100 // make sure this runs before TIS's ObserverBlockMixin
     )
     private void xts$observerOverride(LevelReader levelReader, ScheduledTickAccess scheduledTickAccess, BlockPos blockPos, CallbackInfo ci) {
         if (!XTSRules.enabledSections() || !(levelReader instanceof Level level)) {
@@ -41,10 +40,15 @@ public abstract class ObserverNoDetection {
             return;
         }
 
-        if (b) {
-            ci.cancel();
-        } else if (ci.isCancelled()) {
-            CallbackInfoUtil.uncancel(ci);
+        var self = (ObserverBlock) (Object) this;
+
+        if (!b) {
+            // dirty but we need to do this unless carpet-tis-addition changes their code
+            if (!levelReader.isClientSide() && !scheduledTickAccess.getBlockTicks().hasScheduledTick(blockPos, self)) {
+                scheduledTickAccess.scheduleTick(blockPos, self, 2);
+            }
         }
+
+        ci.cancel();
     }
 }
