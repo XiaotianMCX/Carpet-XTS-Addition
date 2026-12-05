@@ -42,5 +42,5 @@ public class XTSSettings {
     @Rule(
             categories = {RuleCategory.EXPERIMENTAL, XTS}
     )
-    public static boolean enabledSections = false;
+    public static boolean enableSections = false;
 }

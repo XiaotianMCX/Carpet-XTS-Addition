@@ -41,6 +41,6 @@ public class XTSRules {
     }
 
     public static boolean enabledSections() {
-        return (boolean) XTSExtensionServer.settingsManager().getCarpetRule("enabledSections").value();
+        return (boolean) XTSExtensionServer.settingsManager().getCarpetRule("enableSections").value();
     }
 }
