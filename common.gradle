@@ -65,9 +65,9 @@ dependencies {
 
     // Carpet TIS Addition
     if (true) {
-        compileOnly "maven.modrinth:jE0SjGuf:${project.tis_version}"
+        compileOnly "maven.modrinth:carpet-tis-addition:${project.tis_version}"
         modRuntimeOnly "me.fallenbreath:conditional-mixin-fabric:0.6.5"
-        modRuntimeOnly "maven.modrinth:jE0SjGuf:${project.tis_version}"
+        modRuntimeOnly "maven.modrinth:carpet-tis-addition:${project.tis_version}"
     }
 }
 
