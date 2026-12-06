@@ -44,6 +44,13 @@ public final class SectionRuleSupport {
 
             if (Files.exists(file)) {
                 parseFile(file, rules);
+            } else {
+                try {
+                    Files.createDirectories(sectionsDir);
+                    Files.createFile(file);
+                } catch (IOException e) {
+                    LOGGER.warn("[XTS] Failed to create section rules file: {}", file, e);
+                }
             }
 
             addSections.accept(section, rules);
