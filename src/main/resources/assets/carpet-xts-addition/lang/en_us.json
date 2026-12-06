@@ -81,8 +81,7 @@
   "commands.section.info.color": "  color: #%s",
   "commands.section.info.rules_empty": "  rules: (none)",
   "commands.section.info.rules_header": "  rules:",
-  "commands.section.info.rule_entry": "    %s = %s"
-  "xts.back.no_position": "Last position not recorded yet.",
+  "commands.section.info.rule_entry": "    %s = %s",
 
   "xts.restart.dedicated_only": "Restart can only be used on a dedicated server",
   "xts.restart.already_scheduled": "A restart is already scheduled (use /restart cancel)",
