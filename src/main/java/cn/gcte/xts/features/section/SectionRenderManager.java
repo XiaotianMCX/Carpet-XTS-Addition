@@ -208,6 +208,7 @@ public final class SectionRenderManager {
     public void showAll(ServerPlayer p, Integer colorRGBA) {
         for (Map.Entry<String, ServerRender> e : renders.entrySet()) {
             if (hidden.contains(e.getKey())) continue;
+            if (! e.getValue().isRendering()) e.getValue().renderStart();
             if (isSameDimension(e.getValue(), p.level().dimension())) {
                 if (colorRGBA != null && e instanceof ColoredRender coloredRender) {
                     coloredRender.setColor(new ColorRGBA(colorRGBA));

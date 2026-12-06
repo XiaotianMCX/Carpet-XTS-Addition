@@ -66,12 +66,23 @@ public final class SectionCommand {
                                                                         Vec3Argument.getVec3(c, "from"),
                                                                         Vec3Argument.getVec3(c, "to"),
                                                                         null))
-                                                                .then(argument("color", ColorArgument.color())
+                                                                .then(argument("color",
+                                                                        //#if MC<260200
+                                                                        ColorArgument.color()
+                                                                        //#else
+                                                                        //$$ HexColorArgument.hexColor()
+                                                                        //#endif
+                                                                )
                                                                         .executes(c -> createAabb(c.getSource(),
                                                                                 StringArgumentType.getString(c, "name"),
                                                                                 Vec3Argument.getVec3(c, "from"),
                                                                                 Vec3Argument.getVec3(c, "to"),
-                                                                                ColorArgument.getColor(c, "color").getColor())))))))
+                                                                                //#if MC<260200
+                                                                                ColorArgument.getColor(c, "color").getColor()
+                                                                                //#else
+                                                                                //$$ HexColorArgument.getHexColor(c, "color")
+                                                                                //#endif
+                                                                        )))))))
 
                                 .then(literal("sphere")
                                         .then(argument("name", StringArgumentType.word())
@@ -82,12 +93,23 @@ public final class SectionCommand {
                                                                         Vec3Argument.getVec3(c, "center"),
                                                                         DoubleArgumentType.getDouble(c, "radius"),
                                                                         null))
-                                                                .then(argument("color", ColorArgument.color())
+                                                                .then(argument("color",
+                                                                        //#if MC<260200
+                                                                        ColorArgument.color()
+                                                                        //#else
+                                                                        //$$ HexColorArgument.hexColor()
+                                                                        //#endif
+                                                                )
                                                                         .executes(c -> createSphere(c.getSource(),
                                                                                 StringArgumentType.getString(c, "name"),
                                                                                 Vec3Argument.getVec3(c, "center"),
                                                                                 DoubleArgumentType.getDouble(c, "radius"),
-                                                                                ColorArgument.getColor(c, "color").getColor()))))))))
+                                                                                //#if MC<260200
+                                                                                ColorArgument.getColor(c, "color").getColor()
+                                                                                //#else
+                                                                                //$$ HexColorArgument.getHexColor(c, "color")
+                                                                                //#endif
+                                                                        ))))))))
 
                         .then(literal("remove")
                                 .then(argument("name", StringArgumentType.word())
@@ -101,9 +123,20 @@ public final class SectionCommand {
                                         .executes(c -> renderOff(c.getSource())))
                                 .then(literal("reset")
                                         .executes(c -> renderReset(c.getSource())))
-                                .then(argument("color", ColorArgument.color())
+                                .then(argument("color",
+                                        //#if MC<260200
+                                        ColorArgument.color()
+                                        //#else
+                                        //$$ HexColorArgument.hexColor()
+                                        //#endif
+                                )
                                         .executes(c -> renderColor(c.getSource(),
-                                                ColorArgument.getColor(c, "color").getColor()))))
+                                                //#if MC<260200
+                                                ColorArgument.getColor(c, "color").getColor()
+                                                //#else
+                                                //$$ HexColorArgument.getHexColor(c, "color")
+                                                //#endif
+                                        ))))
 
                         .then(literal("rule")
                                 .then(argument("name", StringArgumentType.word())
@@ -244,7 +277,7 @@ public final class SectionCommand {
         src.sendSuccess(() -> Component.translatableWithFallback(
                 PREFIX + "info.dimension", "  dimension: %s", s.dimension().location()), false);
         src.sendSuccess(() -> Component.translatableWithFallback(
-                PREFIX + "info.color", "  color: #%s", s.renderColor()), false);
+                PREFIX + "info.color", "  color: %s", s.renderColor()), false);
         final var rules = SectionRulesManager.getInstance().getRuleAccess(s);
         if (rules.rules().isEmpty()) {
             src.sendSuccess(() -> Component.translatableWithFallback(
@@ -277,7 +310,7 @@ public final class SectionCommand {
         return "unknown";
     }
 
-    private static Object parse(String v) {
+    private static Object parse(@NotNull String v) {
         if (v.equalsIgnoreCase("true")) return true;
         if (v.equalsIgnoreCase("false")) return false;
         try {
