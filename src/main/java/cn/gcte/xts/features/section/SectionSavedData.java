@@ -36,8 +36,8 @@ public class SectionSavedData extends SavedData {
 
     public SectionSavedData() {}
 
-    public SectionSavedData(Map<String, Section> sections) {
-        sections.putAll(sections);
+    public SectionSavedData(Map<String, Section> sections0) {
+        sections.putAll(sections0);
     }
 
     public Map<String, Section> sections() {
