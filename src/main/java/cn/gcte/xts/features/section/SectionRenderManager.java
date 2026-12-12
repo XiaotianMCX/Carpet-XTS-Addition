@@ -13,7 +13,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
-import xiaotianmcx.serverrender.ColoredRender;
+import xiaotianmcx.serverrender.bases.ColoredRender;
 import xiaotianmcx.serverrender.ServerRender;
 import xiaotianmcx.serverrender.impl.AABBRender;
 import xiaotianmcx.serverrender.impl.SphereRender;
@@ -59,7 +59,7 @@ public final class SectionRenderManager {
     }
 
     /**
-     * Rebuilds all renders from {@link SectionSavedData} and pushes them to every online player
+     * Rebuilds all renders and pushes them to every online player
      * that is in the matching dimension. Old renders are stopped and removed first.
      */
     public synchronized void reload() {
@@ -69,9 +69,7 @@ public final class SectionRenderManager {
         MinecraftServer server = CarpetServer.minecraft_server;
         if (server == null) return;
 
-        SectionSavedData data = SectionSavedData.get(server.overworld());
-
-        for (Section section : data.sections().values()) {
+        for (Section section : SectionRulesManager.getInstance().getSections()) {
             ServerRender render = createRender(section);
             if (render == null) continue;
 
@@ -136,34 +134,6 @@ public final class SectionRenderManager {
     }
 
     /**
-     * Shows a previously hidden section render and pushes it to players in its dimension.
-     *
-     * @param name the section name
-     * @return true if the section exists in {@link SectionSavedData} and is now shown
-     */
-    public synchronized boolean show(String name) {
-        hidden.remove(name);
-        if (renders.containsKey(name)) return true;
-
-        MinecraftServer server = CarpetServer.minecraft_server;
-        if (server == null) return false;
-
-        Section section = SectionRulesManager.getInstance().getSection(name);
-        if (section == null) return false;
-
-        ServerRender render = createRender(section);
-        if (render == null) return false;
-
-        render.hideable(true);
-        render.renderStart();
-        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            if (p.level().dimension().equals(section.dimension())) render.renderTo(p.connection);
-        }
-        renders.put(name, render);
-        return true;
-    }
-
-    /**
      * @param name the section name
      * @return true if the section render is currently hidden
      */
@@ -172,7 +142,7 @@ public final class SectionRenderManager {
     }
 
     /**
-     * Forces a re-send of a single section render to all its viewers.
+     * Forces a re-send of a single section render to all its connections.
      *
      * @param name the section name
      */

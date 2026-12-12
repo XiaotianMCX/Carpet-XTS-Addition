@@ -1,7 +1,8 @@
-package xiaotianmcx.serverrender;
+package xiaotianmcx.serverrender.bases;
 
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
+import xiaotianmcx.serverrender.ServerRender;
 import xiaotianmcx.serverrender.impl.ServerRenderCollectionImpl;
 
 import java.util.Collection;

@@ -4,8 +4,9 @@ import net.minecraft.server.network.ServerPlayerConnection;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
 import xiaotianmcx.serverrender.ServerRender;
-import xiaotianmcx.serverrender.ServerRenderCollection;
+import xiaotianmcx.serverrender.bases.ServerRenderCollection;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -27,7 +28,6 @@ public class ServerRenderCollectionImpl implements ServerRenderCollection {
     private final Set<ServerPlayerConnection> viewers = ConcurrentHashMap.newKeySet();
     private boolean rendering = false;
     private boolean hideable = false;
-    private ServerPlayerConnection connection = null;
 
     @Override
     public void renderStart() {
@@ -64,12 +64,7 @@ public class ServerRenderCollectionImpl implements ServerRenderCollection {
     }
 
     @Override
-    public ServerPlayerConnection connections() {
-        return connection;
-    }
-
-    @Override
-    public Set<ServerPlayerConnection> viewers() {
+    public Set<ServerPlayerConnection> connections() {
         return Collections.unmodifiableSet(viewers);
     }
 
@@ -133,17 +128,17 @@ public class ServerRenderCollectionImpl implements ServerRenderCollection {
     }
 
     @Override
-    public Iterator<ServerRender> iterator() {
+    public @NotNull Iterator<ServerRender> iterator() {
         return renders.iterator();
     }
 
     @Override
-    public Object[] toArray() {
+    public Object @NotNull [] toArray() {
         return renders.toArray();
     }
 
     @Override
-    public <T> T[] toArray(T[] a) {
+    public <T> T @NotNull [] toArray(T @NotNull [] a) {
         return renders.toArray(a);
     }
 
@@ -164,7 +159,7 @@ public class ServerRenderCollectionImpl implements ServerRenderCollection {
     }
 
     @Override
-    public boolean containsAll(Collection<?> c) {
+    public boolean containsAll(@NotNull Collection<?> c) {
         return renders.containsAll(c);
     }
 
@@ -183,7 +178,7 @@ public class ServerRenderCollectionImpl implements ServerRenderCollection {
     }
 
     @Override
-    public boolean retainAll(Collection<?> c) {
+    public boolean retainAll(@NotNull Collection<?> c) {
         boolean changed = false;
         for (ServerRender r : new ArrayList<>(renders)) {
             if (!c.contains(r)) changed |= remove(r);

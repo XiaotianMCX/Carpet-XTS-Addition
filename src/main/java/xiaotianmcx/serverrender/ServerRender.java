@@ -1,9 +1,11 @@
 package xiaotianmcx.serverrender;
 
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerPlayerConnection;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
 
@@ -11,7 +13,7 @@ import java.util.Collection;
  * A server-side-only visualisation handle.
  *
  * <p>Implementations draw their shape by sending {@code block_display} packets to {@link ServerPlayerConnection}s.
- * Nothing is spawned on the server, ticked, or written to disk. The server only keeps a set of viewers
+ * Nothing is spawned on the server, ticked, or written to disk. The server only keeps a set of connections
  * and pushes packets on demand.</p>
  *
  * <p>Lifecycle:</p>
@@ -24,6 +26,7 @@ import java.util.Collection;
  * <p>AI generated document
  * @author XiaotianMCX
  */
+@SuppressWarnings("unused")
 public interface ServerRender {
 
     /**
@@ -62,7 +65,7 @@ public interface ServerRender {
     void removeRender(ServerPlayerConnection connection, boolean notify);
 
     /**
-     * Registers multiple viewers at once.
+     * Registers multiple connections at once.
      *
      * @param connections the viewer connections
      */
@@ -71,7 +74,7 @@ public interface ServerRender {
     }
 
     /**
-     * Unregisters multiple viewers at once.
+     * Unregisters multiple connections at once.
      *
      * @param connections the viewer connections
      */
@@ -80,19 +83,11 @@ public interface ServerRender {
     }
 
     /**
-     * Returns the single viewer used by simple single-viewer implementations.
-     * Group implementations usually return {@code null} and rely on {@link #viewers()}.
-     *
-     * @return the primary connection, or {@code null}
-     */
-    ServerPlayerConnection connections();
-
-    /**
-     * Returns an unmodifiable view of all registered viewers.
+     * Returns an unmodifiable view of all registered connections.
      *
      * @return the viewer set
      */
-    Collection<ServerPlayerConnection> viewers();
+    Collection<ServerPlayerConnection> connections();
 
     /**
      * Whether the given connection is currently registered as a viewer.
@@ -148,7 +143,12 @@ public interface ServerRender {
     }
 
     /**
-     * Re-sends the shape to all viewers. Useful after the underlying geometry changed.
+     * Re-sends the shape to all connections. Useful after the underlying geometry changed.
      */
     void update();
+
+    @SuppressWarnings("all")
+    default boolean isVisible(@NotNull ServerPlayer player) {
+        return isVisible(player.connection, player.position(), player.level().dimension());
+    }
 }

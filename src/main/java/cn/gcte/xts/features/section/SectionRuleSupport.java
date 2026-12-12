@@ -4,10 +4,8 @@ import carpet.CarpetServer;
 import cn.gcte.xts.api.rulesection.v0.RuleAccess;
 import cn.gcte.xts.api.rulesection.v0.impl.SynchronizedRules;
 import cn.gcte.xts.api.section.v0.Section;
-import com.mojang.logging.LogUtils;
 import net.minecraft.world.level.storage.LevelResource;
 import org.jetbrains.annotations.NotNull;
-import org.slf4j.Logger;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -17,9 +15,10 @@ import java.nio.file.Path;
 import java.util.Map;
 import java.util.function.BiConsumer;
 
+import static cn.gcte.xts.CarpetXTSAddition.LOGGER;
+
 public final class SectionRuleSupport {
 
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final String SECTIONS_DIR = "sections";
 
     private SectionRuleSupport() {}
@@ -49,14 +48,14 @@ public final class SectionRuleSupport {
                     Files.createDirectories(sectionsDir);
                     Files.createFile(file);
                 } catch (IOException e) {
-                    LOGGER.warn("[XTS] Failed to create section rules file: {}", file, e);
+                    LOGGER.warn("[Section] Failed to create section rules file: {}", file, e);
                 }
             }
 
             addSections.accept(section, rules);
         }
 
-        LOGGER.info("[XTS] Loaded {} section(s) with rule overrides", sections.size());
+        LOGGER.info("[Section] Loaded {} section(s) with rule overrides", sections.size());
     }
 
     private static void parseFile(Path file, RuleAccess rules) {
@@ -73,7 +72,7 @@ public final class SectionRuleSupport {
                 rules.setRuleValue(key, parseValue(val));
             }
         } catch (IOException e) {
-            LOGGER.warn("[XTS] Failed to read section rules: {}", file, e);
+            LOGGER.warn("[Section] Failed to read section rules: {}", file, e);
         }
     }
 

@@ -86,4 +86,8 @@ public final class SectionRulesManager {
                 .findFirst()
                 .orElse(null);
     }
+
+    public @NotNull Set<Section> getSections() {
+        return Set.copyOf(sectionToRules.keySet());
+    }
 }
