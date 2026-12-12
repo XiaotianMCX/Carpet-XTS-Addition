@@ -1,6 +1,9 @@
 package cn.gcte.xts.features.section;
 
+import carpet.api.settings.CarpetRule;
+import carpet.api.settings.SettingsManager;
 import cn.gcte.xts.CarpetXTSAddition;
+import cn.gcte.xts.XTSExtensionServer;
 import cn.gcte.xts.api.rulesection.v0.SectionRulesManager;
 import cn.gcte.xts.api.section.v0.Section;
 import cn.gcte.xts.api.section.v0.impl.AABBSection;
@@ -10,6 +13,7 @@ import cn.gcte.xts.rules.XTSRules;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
@@ -25,11 +29,13 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
+import static cn.gcte.xts.api.rulesection.v0.SectionRulesManager.SECTION_RULES;
 
 public final class SectionCommand {
 
@@ -39,14 +45,27 @@ public final class SectionCommand {
             Component.translatableWithFallback(PREFIX + "error.exists", "Section already exists"));
     private static final SimpleCommandExceptionType NOT_FOUND = new SimpleCommandExceptionType(
             Component.translatableWithFallback(PREFIX + "error.not_found", "Section not found"));
+    private static final SimpleCommandExceptionType RULE_NOT_FOUND = new SimpleCommandExceptionType(
+            Component.translatableWithFallback(PREFIX + "error.rule_not_found", "Rule not found"));
+    private static final SimpleCommandExceptionType OVERLAP = new SimpleCommandExceptionType(
+            Component.translatableWithFallback(PREFIX + "error.overlap", "Section overlaps an existing section: %s"));
     private static final SimpleCommandExceptionType PLAYER_ONLY = new SimpleCommandExceptionType(
             Component.translatableWithFallback(PREFIX + "error.player_only", "This command can only be used by a player"));
 
     private static final SuggestionProvider<CommandSourceStack> SUGGEST_NAMES = (ctx, builder) ->
             SharedSuggestionProvider.suggest(names(ctx.getSource()), builder);
 
+    /** /section rule &lt;name&gt; &lt;tab&gt; -> only SECTION_RULES */
     private static final SuggestionProvider<CommandSourceStack> SUGGEST_RULES = (ctx, builder) ->
-            SharedSuggestionProvider.suggest(ruleNames(), builder);
+            SharedSuggestionProvider.suggest(Arrays.asList(SECTION_RULES), builder);
+
+    /** /section rule &lt;name&gt; &lt;rule&gt; &lt;tab&gt; -> value suggestions from Carpet, same as /carpet */
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_RULE_VALUES = (ctx, builder) -> {
+        SettingsManager sm = XTSExtensionServer.settingsManager();
+        CarpetRule<?> rule = sm == null ? null : sm.getCarpetRule(StringArgumentType.getString(ctx, "rule"));
+        if (rule == null) return SharedSuggestionProvider.suggest(new ArrayList<>(), builder);
+        return SharedSuggestionProvider.suggest(rule.suggestions(), builder);
+    };
 
     private SectionCommand() {
     }
@@ -66,24 +85,12 @@ public final class SectionCommand {
                                                                         Vec3Argument.getVec3(c, "from"),
                                                                         Vec3Argument.getVec3(c, "to"),
                                                                         null))
-                                                                .then(argument("color",
-                                                                        //#if MC<260200
-                                                                        ColorArgument.color()
-                                                                        //#else
-                                                                        //$$ HexColorArgument.hexColor()
-                                                                        //#endif
-                                                                )
+                                                                .then(argument("color", colorArg())
                                                                         .executes(c -> createAabb(c.getSource(),
                                                                                 StringArgumentType.getString(c, "name"),
                                                                                 Vec3Argument.getVec3(c, "from"),
                                                                                 Vec3Argument.getVec3(c, "to"),
-                                                                                //#if MC<260200
-                                                                                ColorArgument.getColor(c, "color").getColor()
-                                                                                //#else
-                                                                                //$$ HexColorArgument.getHexColor(c, "color")
-                                                                                //#endif
-                                                                        )))))))
-
+                                                                                getColor(c, "color"))))))))
                                 .then(literal("sphere")
                                         .then(argument("name", StringArgumentType.word())
                                                 .then(argument("center", Vec3Argument.vec3(false))
@@ -93,23 +100,12 @@ public final class SectionCommand {
                                                                         Vec3Argument.getVec3(c, "center"),
                                                                         DoubleArgumentType.getDouble(c, "radius"),
                                                                         null))
-                                                                .then(argument("color",
-                                                                        //#if MC<260200
-                                                                        ColorArgument.color()
-                                                                        //#else
-                                                                        //$$ HexColorArgument.hexColor()
-                                                                        //#endif
-                                                                )
+                                                                .then(argument("color", colorArg())
                                                                         .executes(c -> createSphere(c.getSource(),
                                                                                 StringArgumentType.getString(c, "name"),
                                                                                 Vec3Argument.getVec3(c, "center"),
                                                                                 DoubleArgumentType.getDouble(c, "radius"),
-                                                                                //#if MC<260200
-                                                                                ColorArgument.getColor(c, "color").getColor()
-                                                                                //#else
-                                                                                //$$ HexColorArgument.getHexColor(c, "color")
-                                                                                //#endif
-                                                                        ))))))))
+                                                                                getColor(c, "color")))))))))
 
                         .then(literal("remove")
                                 .then(argument("name", StringArgumentType.word())
@@ -121,29 +117,22 @@ public final class SectionCommand {
                                 .executes(c -> renderInfo(c.getSource()))
                                 .then(literal("off")
                                         .executes(c -> renderOff(c.getSource())))
-                                .then(literal("reset")
-                                        .executes(c -> renderReset(c.getSource())))
-                                .then(argument("color",
-                                        //#if MC<260200
-                                        ColorArgument.color()
-                                        //#else
-                                        //$$ HexColorArgument.hexColor()
-                                        //#endif
-                                )
-                                        .executes(c -> renderColor(c.getSource(),
-                                                //#if MC<260200
-                                                ColorArgument.getColor(c, "color").getColor()
-                                                //#else
-                                                //$$ HexColorArgument.getHexColor(c, "color")
-                                                //#endif
-                                        ))))
+                                .then(literal("on")
+                                        .executes(c -> renderOn(c.getSource())))
+                                .then(literal("color")
+                                        .then(argument("color", colorArg())
+                                                .executes(c -> renderColor(c.getSource(), getColor(c, "color"))))))
 
                         .then(literal("rule")
                                 .then(argument("name", StringArgumentType.word())
                                         .suggests(SUGGEST_NAMES)
                                         .then(argument("rule", StringArgumentType.word())
                                                 .suggests(SUGGEST_RULES)
-                                                .then(argument("value", StringArgumentType.word())
+                                                .executes(c -> ruleInfo(c.getSource(),
+                                                        StringArgumentType.getString(c, "name"),
+                                                        StringArgumentType.getString(c, "rule")))
+                                                .then(argument("value", StringArgumentType.greedyString())
+                                                        .suggests(SUGGEST_RULE_VALUES)
                                                         .executes(c -> setRule(c.getSource(),
                                                                 StringArgumentType.getString(c, "name"),
                                                                 StringArgumentType.getString(c, "rule"),
@@ -160,7 +149,18 @@ public final class SectionCommand {
         );
     }
 
-    // ---- handlers ----
+
+    private static Section section(CommandSourceStack src, String name) {
+        return SectionSavedData.get(src.getLevel().getServer().overworld()).get(name);
+    }
+
+    private static boolean isNotSectionRule(String rule) {
+        for (String s : SECTION_RULES) {
+            if (s.equals(rule)) return false;
+        }
+        return true;
+    }
+
 
     private static int createAabb(CommandSourceStack src, String name, Vec3 a, Vec3 b, Integer color)
             throws CommandSyntaxException {
@@ -169,13 +169,14 @@ public final class SectionCommand {
 
         AABB box = new AABB(
                 Math.min(a.x, b.x), Math.min(a.y, b.y), Math.min(a.z, b.z),
-                Math.max(a.x, b.x), Math.max(a.y, b.y), Math.max(a.z, b.z)
-        );
-        int c = color != null ? color : 0x40FFFFFF;
-        data.put(new AABBSection(name, 10, box, src.getLevel().dimension(), false, new ColorRGBA(c)));
+                Math.max(a.x, b.x), Math.max(a.y, b.y), Math.max(a.z, b.z));
+        Section s = new AABBSection(name, 10, box, src.getLevel().dimension(), false,
+                new ColorRGBA(color != null ? color : 0x40FFFFFF));
+        checkOverlap(data, s);
+        data.put(s);
         SectionRenderManager.getInstance().reload();
         src.sendSuccess(() -> Component.translatableWithFallback(
-                PREFIX + "create.aabb", "Created AABB section '" + name + "'", name), true);
+                PREFIX + "create.aabb", "Created AABB section '%s'", name), true);
         return 1;
     }
 
@@ -184,22 +185,32 @@ public final class SectionCommand {
         SectionSavedData data = SectionSavedData.get(src.getLevel().getServer().overworld());
         if (data.sections().containsKey(name)) throw EXISTS.create();
 
-        int c = color != null ? color : 0x40FFFFFF;
-        data.put(new SphereSection(name, 10, center, r, src.getLevel().dimension(), false, new ColorRGBA(c)));
+        Section s = new SphereSection(name, 10, center, r, src.getLevel().dimension(), false,
+                new ColorRGBA(color != null ? color : 0x40FFFFFF));
+        checkOverlap(data, s);
+        data.put(s);
         SectionRenderManager.getInstance().reload();
         src.sendSuccess(() -> Component.translatableWithFallback(
-                PREFIX + "create.sphere", "Created sphere section '" + name + "'", name), true);
+                PREFIX + "create.sphere", "Created sphere section '%s'", name), true);
         return 1;
+    }
+
+    private static void checkOverlap(SectionSavedData data, Section s) throws CommandSyntaxException {
+        for (Section other : data.sections().values()) {
+            if (s.hasPublicArea(other)) throw OVERLAP.create();
+        }
     }
 
     private static int remove(CommandSourceStack src, String name) throws CommandSyntaxException {
         SectionSavedData data = SectionSavedData.get(src.getLevel().getServer().overworld());
-        if (!data.sections().containsKey(name)) throw NOT_FOUND.create();
+        Section s = data.sections().get(name);
+        if (s == null) throw NOT_FOUND.create();
         data.remove(name);
+        SectionRulesManager.getInstance().removeSection(s);
         SectionRenderManager.getInstance().reload();
         SectionRenderManager.getInstance().forget(name);
         src.sendSuccess(() -> Component.translatableWithFallback(
-                PREFIX + "remove", "Removed section '" + name + "'", name), true);
+                PREFIX + "remove", "Removed section '%s'", name), true);
         return 1;
     }
 
@@ -211,19 +222,19 @@ public final class SectionCommand {
         return 1;
     }
 
+    private static int renderOn(CommandSourceStack src) throws CommandSyntaxException {
+        ServerPlayer p = requirePlayer(src);
+        SectionRenderManager.getInstance().showAll(p);
+        src.sendSuccess(() -> Component.translatableWithFallback(
+                PREFIX + "render.on", "Section rendering shown"), false);
+        return 1;
+    }
+
     private static int renderColor(CommandSourceStack src, Integer color) throws CommandSyntaxException {
         ServerPlayer p = requirePlayer(src);
         SectionRenderManager.getInstance().showAll(p, color);
         src.sendSuccess(() -> Component.translatableWithFallback(
                 PREFIX + "render.color", "Section rendering colour updated"), false);
-        return 1;
-    }
-
-    private static int renderReset(CommandSourceStack src) throws CommandSyntaxException {
-        ServerPlayer p = requirePlayer(src);
-        SectionRenderManager.getInstance().showAll(p);
-        src.sendSuccess(() -> Component.translatableWithFallback(
-                PREFIX + "render.reset", "Section rendering reset"), false);
         return 1;
     }
 
@@ -235,20 +246,32 @@ public final class SectionCommand {
         return count;
     }
 
+    private static int ruleInfo(CommandSourceStack src, String name, String rule) throws CommandSyntaxException {
+        Section s = section(src, name);
+        if (s == null) throw NOT_FOUND.create();
+        if (isNotSectionRule(rule)) throw RULE_NOT_FOUND.create();
+        var access = SectionRulesManager.getInstance().getRuleAccess(s);
+        Object value = access == null ? null : access.getRuleValue(rule);
+        src.sendSuccess(() -> Component.translatableWithFallback(
+                PREFIX + "rule.info", "%s.%s = %s", name, rule, String.valueOf(value)), false);
+        return 1;
+    }
+
     private static int setRule(CommandSourceStack src, String name, String rule, String value)
             throws CommandSyntaxException {
-        SectionSavedData data = SectionSavedData.get(src.getLevel().getServer().overworld());
-        Section s = data.sections().get(name);
+        Section s = section(src, name);
         if (s == null) throw NOT_FOUND.create();
-
-        SectionRulesManager.getInstance().getRuleAccess(s).setRuleValue(rule, parse(value));
-        data.setDirty();
+        if (isNotSectionRule(rule)) throw RULE_NOT_FOUND.create();
+        var access = SectionRulesManager.getInstance().getRuleAccess(s);
+        if (access == null) throw NOT_FOUND.create();
+        access.setRuleValue(rule, parse(value));
+        SectionRenderManager.getInstance().update(name);
         src.sendSuccess(() -> Component.translatableWithFallback(
                 PREFIX + "rule.set", "Set %s.%s = %s", name, rule, value), true);
         return 1;
     }
 
-    private static int list(CommandSourceStack src) {
+    private static int list(@NotNull CommandSourceStack src) {
         SectionSavedData data = SectionSavedData.get(src.getLevel().getServer().overworld());
         Map<String, Section> map = data.sections();
         if (map.isEmpty()) {
@@ -266,8 +289,7 @@ public final class SectionCommand {
     }
 
     private static int info(@NotNull CommandSourceStack src, String name) throws CommandSyntaxException {
-        SectionSavedData data = SectionSavedData.get(src.getLevel().getServer().overworld());
-        Section s = data.sections().get(name);
+        Section s = section(src, name);
         if (s == null) throw NOT_FOUND.create();
 
         src.sendSuccess(() -> Component.translatableWithFallback(
@@ -278,16 +300,18 @@ public final class SectionCommand {
                 PREFIX + "info.dimension", "  dimension: %s", s.dimension().location()), false);
         src.sendSuccess(() -> Component.translatableWithFallback(
                 PREFIX + "info.color", "  color: %s", s.renderColor()), false);
-        final var rules = SectionRulesManager.getInstance().getRuleAccess(s);
-        if (rules.rules().isEmpty()) {
+        var access = SectionRulesManager.getInstance().getRuleAccess(s);
+        if (SECTION_RULES.length == 0) {
             src.sendSuccess(() -> Component.translatableWithFallback(
                     PREFIX + "info.rules_empty", "  rules: (none)"), false);
         } else {
             src.sendSuccess(() -> Component.translatableWithFallback(
                     PREFIX + "info.rules_header", "  rules:"), false);
-            rules.rules().forEach(k ->
-                    src.sendSuccess(() -> Component.translatableWithFallback(
-                            PREFIX + "info.rule_entry", "    %s = %s", k, rules.getRuleValue(k)), false));
+            for (String rule : SECTION_RULES) {
+                Object value = access == null ? null : access.getRuleValue(rule);
+                src.sendSuccess(() -> Component.translatableWithFallback(
+                        PREFIX + "info.rule_entry", "    %s = %s", rule, String.valueOf(value)), false);
+            }
         }
         return 1;
     }
@@ -329,9 +353,20 @@ public final class SectionCommand {
         return new ArrayList<>(data.sections().keySet());
     }
 
-    private static List<String> ruleNames() {
-        List<String> out = new ArrayList<>();
-        out.add("observerNoDetection");
-        return out;
+
+    private static ColorArgument colorArg() {
+        //#if MC<260200
+        return ColorArgument.color();
+        //#else
+        //$$ return net.minecraft.commands.arguments.HexColorArgument.hexColor();
+        //#endif
+    }
+
+    private static Integer getColor(CommandContext<CommandSourceStack> c, String key) {
+        //#if MC<260200
+        return ColorArgument.getColor(c, key).getColor();
+        //#else
+        //$$ return net.minecraft.commands.arguments.HexColorArgument.getHexColor(c, key);
+        //#endif
     }
 }

@@ -11,6 +11,8 @@
   "carpet.rule.tpCommandCollection.name": "TP 命令集",
   "carpet.rule.betterArmorTrims.name": "更好的纹饰",
   "carpet.rule.betterArmorTrims.desc": "Make armor trims great again.\n当纹饰材料为金时，猪灵不会攻击玩家",
+  "carpet.rule.enableSections.name": "启用区域规则",
+  "carpet.rule.enableSections.desc": "启用区域规则。\n可以为每个区域启用特定的设置。",
   "carpet.rule.reloadServerProperties.name": "重载命令重载服务器配置",
   "carpet.rule.reloadServerProperties.desc": "使用'/reload'命令能重载'server.properties'中多数配置",
   "carpet.rule.restartServerCommand.name": "重启服务器命令",
@@ -51,28 +53,22 @@
   "xts.home.teleport_failed": "home 维度不存在或传送失败。",
   "xts.home.teleport_success": "已传送到 home。",
   "xts.home.deleted": "已删除 home。",
-
   "xts.back.no_position": "尚未记录上次位置",
 
   "commands.section.error.exists": "区域已存在",
   "commands.section.error.not_found": "区域不存在",
   "commands.section.error.player_only": "该命令只能由玩家执行",
-
   "commands.section.create.aabb": "已创建盒形区域 '%s'",
   "commands.section.create.sphere": "已创建球形区域 '%s'",
   "commands.section.remove": "已删除区域 '%s'",
-
   "commands.section.render.off": "已隐藏区域渲染",
   "commands.section.render.color": "区域渲染颜色已更新",
   "commands.section.render.reset": "区域渲染已重置",
   "commands.section.render.info": "当前显示中的区域渲染：%s",
-
   "commands.section.rule.set": "已设置 %s.%s = %s",
-
   "commands.section.list.empty": "暂无任何区域",
   "commands.section.list.header": "区域列表（%s）：",
   "commands.section.list.entry": " - %s @ %s",
-
   "commands.section.info.header": "区域：%s",
   "commands.section.info.shape": "  形状：%s",
   "commands.section.info.dimension": "  维度：%s",
@@ -86,19 +82,23 @@
   "xts.restart.no_script_found": "未找到 启动脚本 '%s'，放弃重新启动",
   "xts.restart.failed_launch": "启动重启脚本失败",
   "xts.restart.marker_write_failed": "无法写入重启标记文件",
-
   "xts.restart.scheduled_in": "服务器将于 %s 后重启（%s），时间 %s",
   "xts.restart.scheduled_at": "服务器计划于 %s 重启（%s）",
   "xts.restart.script": "脚本=%s",
   "xts.restart.stop_only": "仅停止",
   "xts.restart.now": "正在重启服务器",
   "xts.restart.starting": "开始准备重启",
-
   "xts.restart.cancelled": "已取消计划重启",
   "xts.restart.cancel_none": "当前没有计划中的重启",
-
   "xts.restart.command_disabled": "/restart 已被规则 restartCommand 禁用",
   "xts.restart.invalid_time": "无效的时间：%s",
   "xts.restart.usage": "用法：/restart [in <时长> | at <yyyy-MM-dd> [HH:mm[:ss]] | cancel]",
-  "xts.restart.failed_cancel": "无法取消计划重启"
+  "xts.restart.no_schedule": "无计划的重启",
+  "xts.restart.status": "重启计划于 %s (in %s)",
+  "xts.restart.failed_cancel": "无法取消计划重启",
+
+  "commands.section.error.overlap": "区域与已有区域 %s 存在重叠",
+  "commands.section.error.rule_not_found": "规则不存在",
+  "commands.section.render.on": "已显示区域渲染",
+  "commands.section.rule.info": "%s.%s = %s"
 }

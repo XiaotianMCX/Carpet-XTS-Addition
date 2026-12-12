@@ -13,7 +13,6 @@
   "carpet.rule.betterArmorTrims.desc": "Make armor trims great again.\nPiglins will not attack players wearing gold-trimmed armor.",
   "carpet.rule.enableSections.name": "Enable Sections",
   "carpet.rule.enableSections.desc": "Enable sections.\nIt can enable the specific settings for each sections.",
-
   "carpet.rule.reloadServerProperties.name": "Reload Command Reload Server Properties",
   "carpet.rule.reloadServerProperties.desc": "Using '/reload' command can reload most of the properties in 'server.properties'.",
   "carpet.rule.restartServerCommand.name": "Restart Server Command",
@@ -48,33 +47,28 @@
   "xts.tpa.usage": "Use /tpa accept or /tpa deny",
 
   "xts.tpcollection.player_only": "Only players can execute this command.",
+
   "xts.home.set_success": "Home set.",
   "xts.home.not_set": "You haven't set a home yet.",
   "xts.home.teleport_failed": "Home dimension not found or teleport failed.",
   "xts.home.teleport_success": "Teleported to home.",
   "xts.home.deleted": "Home deleted.",
-
   "xts.back.no_position": "Last position not recorded yet.",
 
   "commands.section.error.exists": "Section already exists",
   "commands.section.error.not_found": "Section not found",
   "commands.section.error.player_only": "This command can only be used by a player",
-
   "commands.section.create.aabb": "Created AABB section '%s'",
   "commands.section.create.sphere": "Created sphere section '%s'",
   "commands.section.remove": "Removed section '%s'",
-
   "commands.section.render.off": "Section rendering hidden",
   "commands.section.render.color": "Section rendering colour updated",
   "commands.section.render.reset": "Section rendering reset",
   "commands.section.render.info": "Active section renders: %s",
-
   "commands.section.rule.set": "Set %s.%s = %s",
-
   "commands.section.list.empty": "No sections defined",
   "commands.section.list.header": "Sections (%s):",
   "commands.section.list.entry": " - %s @ %s",
-
   "commands.section.info.header": "Section: %s",
   "commands.section.info.shape": "  shape: %s",
   "commands.section.info.dimension": "  dimension: %s",
@@ -88,23 +82,23 @@
   "xts.restart.no_script_found": "restartScriptPath '%s' not found, aborting relaunch",
   "xts.restart.failed_launch": "Failed to launch restart script",
   "xts.restart.marker_write_failed": "Could not write restart marker",
-
   "xts.restart.scheduled_in": "Server restart in %s (%s) at %s",
   "xts.restart.scheduled_at": "Server restart scheduled at %s (%s)",
   "xts.restart.script": "script=%s",
   "xts.restart.stop_only": "stop only",
   "xts.restart.now": "Restarting Server now...",
   "xts.restart.starting": "Initiating clean shutdown for restart",
-
   "xts.restart.cancelled": "Scheduled restart cancelled",
   "xts.restart.cancel_none": "No restart is scheduled",
-
   "xts.restart.command_disabled": "/restart is disabled by rule restartCommand",
   "xts.restart.invalid_time": "Invalid time: %s",
   "xts.restart.usage": "Usage: /restart [in <duration> | at <yyyy-MM-dd> [HH:mm[:ss]] | cancel]",
-
   "xts.restart.no_schedule": "No restart scheduled",
   "xts.restart.status": "Restart scheduled at %s (in %s)",
+  "xts.restart.failed_cancel": "Failed to cancel the scheduled restart.",
 
-  "xts.restart.failed_cancel": "Failed to cancel the scheduled restart."
+  "commands.section.error.overlap": "Section overlaps an existing section: %s",
+  "commands.section.error.rule_not_found": "Rule not found",
+  "commands.section.render.on": "Section rendering shown",
+  "commands.section.rule.info": "%s.%s = %s"
 }

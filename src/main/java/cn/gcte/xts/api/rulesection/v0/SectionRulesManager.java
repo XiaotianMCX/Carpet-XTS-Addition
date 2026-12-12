@@ -9,6 +9,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
 import xiaotianmcx.corelib.lazy.Lazy;
 
 import java.util.Map;
@@ -87,7 +88,11 @@ public final class SectionRulesManager {
                 .orElse(null);
     }
 
-    public @NotNull Set<Section> getSections() {
+    public @NotNull @Unmodifiable Set<Section> getSections() {
         return Set.copyOf(sectionToRules.keySet());
     }
+
+    public static final String[] SECTION_RULES = {
+            "observerNoDetection"
+    };
 }
