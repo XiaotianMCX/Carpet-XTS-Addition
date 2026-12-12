@@ -54,6 +54,33 @@
 
   "xts.back.no_position": "尚未记录上次位置",
 
+  "commands.section.error.exists": "区域已存在",
+  "commands.section.error.not_found": "区域不存在",
+  "commands.section.error.player_only": "该命令只能由玩家执行",
+
+  "commands.section.create.aabb": "已创建盒形区域 '%s'",
+  "commands.section.create.sphere": "已创建球形区域 '%s'",
+  "commands.section.remove": "已删除区域 '%s'",
+
+  "commands.section.render.off": "已隐藏区域渲染",
+  "commands.section.render.color": "区域渲染颜色已更新",
+  "commands.section.render.reset": "区域渲染已重置",
+  "commands.section.render.info": "当前显示中的区域渲染：%s",
+
+  "commands.section.rule.set": "已设置 %s.%s = %s",
+
+  "commands.section.list.empty": "暂无任何区域",
+  "commands.section.list.header": "区域列表（%s）：",
+  "commands.section.list.entry": " - %s @ %s",
+
+  "commands.section.info.header": "区域：%s",
+  "commands.section.info.shape": "  形状：%s",
+  "commands.section.info.dimension": "  维度：%s",
+  "commands.section.info.color": "  颜色：#%s",
+  "commands.section.info.rules_empty": "  规则：（无）",
+  "commands.section.info.rules_header": "  规则：",
+  "commands.section.info.rule_entry": "    %s = %s",
+
   "xts.restart.dedicated_only": "重启命令只能在独立服务器上使用",
   "xts.restart.already_scheduled": "已有重启计划（使用 /restart cancel 取消）",
   "xts.restart.no_script_found": "未找到 启动脚本 '%s'，放弃重新启动",

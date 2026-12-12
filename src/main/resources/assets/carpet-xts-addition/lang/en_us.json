@@ -11,6 +11,9 @@
   "carpet.rule.tpCommandCollection.name": "TP Command Collection",
   "carpet.rule.betterArmorTrims.name": "Better Armor Trims",
   "carpet.rule.betterArmorTrims.desc": "Make armor trims great again.\nPiglins will not attack players wearing gold-trimmed armor.",
+  "carpet.rule.enableSections.name": "Enable Sections",
+  "carpet.rule.enableSections.desc": "Enable sections.\nIt can enable the specific settings for each sections.",
+
   "carpet.rule.reloadServerProperties.name": "Reload Command Reload Server Properties",
   "carpet.rule.reloadServerProperties.desc": "Using '/reload' command can reload most of the properties in 'server.properties'.",
   "carpet.rule.restartServerCommand.name": "Restart Server Command",
@@ -52,6 +55,33 @@
   "xts.home.deleted": "Home deleted.",
 
   "xts.back.no_position": "Last position not recorded yet.",
+
+  "commands.section.error.exists": "Section already exists",
+  "commands.section.error.not_found": "Section not found",
+  "commands.section.error.player_only": "This command can only be used by a player",
+
+  "commands.section.create.aabb": "Created AABB section '%s'",
+  "commands.section.create.sphere": "Created sphere section '%s'",
+  "commands.section.remove": "Removed section '%s'",
+
+  "commands.section.render.off": "Section rendering hidden",
+  "commands.section.render.color": "Section rendering colour updated",
+  "commands.section.render.reset": "Section rendering reset",
+  "commands.section.render.info": "Active section renders: %s",
+
+  "commands.section.rule.set": "Set %s.%s = %s",
+
+  "commands.section.list.empty": "No sections defined",
+  "commands.section.list.header": "Sections (%s):",
+  "commands.section.list.entry": " - %s @ %s",
+
+  "commands.section.info.header": "Section: %s",
+  "commands.section.info.shape": "  shape: %s",
+  "commands.section.info.dimension": "  dimension: %s",
+  "commands.section.info.color": "  color: #%s",
+  "commands.section.info.rules_empty": "  rules: (none)",
+  "commands.section.info.rules_header": "  rules:",
+  "commands.section.info.rule_entry": "    %s = %s",
 
   "xts.restart.dedicated_only": "Restart can only be used on a dedicated server",
   "xts.restart.already_scheduled": "A restart is already scheduled (use /restart cancel)",

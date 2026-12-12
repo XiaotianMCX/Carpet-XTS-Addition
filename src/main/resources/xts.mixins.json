@@ -18,5 +18,6 @@
   },
   "overwrites": {
     "requireAnnotations": true
-	}
+  },
+  "plugin": "com.moulberry.mixinconstraints.ConstraintsMixinPlugin"
 }

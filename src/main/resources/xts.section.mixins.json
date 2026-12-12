@@ -1,0 +1,10 @@
+{
+  "required": false,
+  "package": "cn.gcte.xts.mixin.section",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "EntityCrossDimensionMixin",
+    "tis.ObserverNoDetection"
+  ],
+  "plugin": "com.moulberry.mixinconstraints.ConstraintsMixinPlugin"
+}

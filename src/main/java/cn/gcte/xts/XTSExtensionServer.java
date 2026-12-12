@@ -5,9 +5,11 @@ import carpet.CarpetServer;
 import carpet.api.settings.SettingsManager;
 import carpet.utils.Translations;
 import cn.gcte.xts.features.playercontrol.PlayerControl;
+import cn.gcte.xts.features.section.SectionCommand;
 import cn.gcte.xts.features.properties.ServerPropertiesHotReload;
 import cn.gcte.xts.features.restart.RestartCommand;
 import cn.gcte.xts.features.restart.RestartManager;
+import cn.gcte.xts.features.section.SectionRenderManager;
 import cn.gcte.xts.features.tpcollection.HomeManager;
 import cn.gcte.xts.features.tpcollection.TPCollection;
 import cn.gcte.xts.rules.XTSRuleRegistrar;
@@ -44,8 +46,8 @@ public class XTSExtensionServer implements CarpetExtension {
     @Override
     public void onGameStarted() {
         XTSRuleRegistrar.register();
-
         PlayerControl.registerObserver();
+        SectionRenderManager.getInstance().reload();
     }
 
     @Override
@@ -58,16 +60,19 @@ public class XTSExtensionServer implements CarpetExtension {
         PlayerControl.registerCommand(dispatcher, commandBuildContext);
         TPCollection.registerCommands(dispatcher, commandBuildContext);
         RestartCommand.register(dispatcher, commandBuildContext);
+        SectionCommand.registerCommand(dispatcher);
     }
 
     @Override
     public void onPlayerLoggedIn(ServerPlayer player) {
         HomeManager.onPlayerJoin(player);
+        SectionRenderManager.getInstance().onPlayerJoin(player);
     }
 
     @Override
     public void onPlayerLoggedOut(ServerPlayer player) {
         HomeManager.onPlayerLeave(player);
+        SectionRenderManager.getInstance().onPlayerQuit(player);
     }
 
     @Override
