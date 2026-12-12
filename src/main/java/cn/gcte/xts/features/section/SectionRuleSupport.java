@@ -1,9 +1,13 @@
 package cn.gcte.xts.features.section;
 
 import carpet.CarpetServer;
+import cn.gcte.xts.CarpetXTSAddition;
+import cn.gcte.xts.XTSExtensionServer;
 import cn.gcte.xts.api.rulesection.v0.RuleAccess;
 import cn.gcte.xts.api.rulesection.v0.impl.SynchronizedRules;
 import cn.gcte.xts.api.section.v0.Section;
+import cn.gcte.xts.rules.XTSRules;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.world.level.storage.LevelResource;
 import org.jetbrains.annotations.NotNull;
 
@@ -129,5 +133,17 @@ public final class SectionRuleSupport {
         } catch (NumberFormatException ignored) {}
 
         return raw;
+    }
+
+    public static void registerObserver() {
+        XTSExtensionServer.settingsManager().registerRuleObserver(
+                (source, changedRule, userInput) -> {
+                    if (changedRule.name().equals("enableSections") && ! (boolean) changedRule.value()) {
+                        SectionRenderManager.getInstance().stopAll();
+                    } else {
+                        SectionRenderManager.getInstance().reload();
+                    }
+                }
+        );
     }
 }

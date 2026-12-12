@@ -61,6 +61,7 @@ public final class SectionRulesManager {
             ruleAccess.unregisterObserver(this);
             ruleAccess.rules().forEach(rule -> getSectionsFromRule(rule).remove(section));
         }
+        SectionRuleSupport.removeFile(section);
     }
 
     public @Nullable Object getValue(String rule, double x, double y, double z, ResourceKey<Level> dimension) {

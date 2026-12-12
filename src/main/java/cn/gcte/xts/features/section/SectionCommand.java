@@ -78,12 +78,15 @@ public final class SectionCommand {
     private SectionCommand() {
     }
 
+    private static boolean commandRequirements(CommandSourceStack s) {
+        return Permission.hasPermission(s, CarpetXTSAddition.TempSharedConstants.defaultCommandPermissionLevel);
+    }
+
     public static void registerCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 literal("section")
-                        .requires(s -> XTSRules.enabledSections()
-                                && Permission.hasPermission(s, CarpetXTSAddition.TempSharedConstants.defaultCommandPermissionLevel))
-                        .then(literal("create")
+                        .requires(s -> XTSRules.enabledSections())
+                        .then(literal("create").requires(SectionCommand::commandRequirements)
                                 .then(literal("aabb")
                                         .then(argument("name", StringArgumentType.word())
                                                 .then(argument("from", Vec3Argument.vec3(false))
@@ -99,7 +102,7 @@ public final class SectionCommand {
                                                                                 Vec3Argument.getVec3(c, "from"),
                                                                                 Vec3Argument.getVec3(c, "to"),
                                                                                 getColor(c, "color"))))))))
-                                .then(literal("sphere")
+                                .then(literal("sphere").requires(SectionCommand::commandRequirements)
                                         .then(argument("name", StringArgumentType.word())
                                                 .then(argument("center", Vec3Argument.vec3(false))
                                                         .then(argument("radius", DoubleArgumentType.doubleArg(0.1, 100000))
@@ -115,13 +118,13 @@ public final class SectionCommand {
                                                                                 DoubleArgumentType.getDouble(c, "radius"),
                                                                                 getColor(c, "color")))))))))
 
-                        .then(literal("remove")
+                        .then(literal("remove").requires(SectionCommand::commandRequirements)
                                 .then(argument("name", StringArgumentType.word())
                                         .suggests(SUGGEST_NAMES)
                                         .executes(c -> remove(c.getSource(),
                                                 StringArgumentType.getString(c, "name")))))
 
-                        .then(literal("render")
+                        .then(literal("render").requires(SectionCommand::commandRequirements)
                                 .executes(c -> renderInfo(c.getSource()))
                                 .then(argument("name", StringArgumentType.word())
                                         .suggests(SUGGEST_NAMES)
@@ -134,7 +137,7 @@ public final class SectionCommand {
                                                         .executes(c -> renderColor(c, getColor(c, "color"))))))
                                 )
 
-                        .then(literal("rule")
+                        .then(literal("rule").requires(SectionCommand::commandRequirements)
                                 .then(argument("name", StringArgumentType.word())
                                         .suggests(SUGGEST_NAMES)
                                         .then(argument("rule", StringArgumentType.word())
@@ -157,6 +160,19 @@ public final class SectionCommand {
                                         .suggests(SUGGEST_NAMES)
                                         .executes(c -> info(c.getSource(),
                                                 StringArgumentType.getString(c, "name")))))
+                        .then(literal("refresh")
+                                .then(literal("all").requires(SectionCommand::commandRequirements)
+                                        .executes(ctx -> {
+                                            SectionRenderManager.getInstance().reload();
+                                            return 1;
+                                        })
+                                ).executes(ctx -> {
+                                    final var player = requirePlayer(ctx.getSource());
+                                    SectionRenderManager.getInstance().onPlayerQuit(player);
+                                    SectionRenderManager.getInstance().onPlayerJoin(player);
+                                    return 1;
+                                })
+                        )
         );
     }
 
@@ -234,9 +250,8 @@ public final class SectionCommand {
         Section s = data.sections().get(name);
         if (s == null) throw NOT_FOUND.create();
         data.remove(name);
-        SectionRulesManager.getInstance().removeSection(s);
-        SectionRenderManager.getInstance().reload();
         SectionRenderManager.getInstance().forget(name);
+        SectionRulesManager.getInstance().removeSection(s);
         src.sendSuccess(() -> msg(PREFIX + "remove", "Removed section '%s'", name), true);
         return 1;
     }

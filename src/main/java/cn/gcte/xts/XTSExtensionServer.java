@@ -10,6 +10,7 @@ import cn.gcte.xts.features.properties.ServerPropertiesHotReload;
 import cn.gcte.xts.features.restart.RestartCommand;
 import cn.gcte.xts.features.restart.RestartManager;
 import cn.gcte.xts.features.section.SectionRenderManager;
+import cn.gcte.xts.features.section.SectionRuleSupport;
 import cn.gcte.xts.features.tpcollection.HomeManager;
 import cn.gcte.xts.features.tpcollection.TPCollection;
 import cn.gcte.xts.rules.XTSRuleRegistrar;
@@ -47,7 +48,12 @@ public class XTSExtensionServer implements CarpetExtension {
     public void onGameStarted() {
         XTSRuleRegistrar.register();
         PlayerControl.registerObserver();
-        SectionRenderManager.getInstance().reload();
+        if (XTSRules.enabledSections()) SectionRenderManager.getInstance().reload();
+    }
+
+    @Override
+    public void onServerLoadedWorlds(MinecraftServer server) {
+        SectionRuleSupport.registerObserver();
     }
 
     @Override

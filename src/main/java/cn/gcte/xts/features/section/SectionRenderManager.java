@@ -223,4 +223,12 @@ public final class SectionRenderManager {
         ServerRender r = renders.remove(name);
         if (r != null) r.renderStop();
     }
+
+    public void stopAll() {
+        for (final var render: renders.values()) {
+            render.renderStop();
+        }
+
+        renders.clear();
+    }
 }
