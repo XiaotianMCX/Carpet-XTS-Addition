@@ -2,6 +2,7 @@ package cn.gcte.xts.features.section;
 
 import carpet.api.settings.CarpetRule;
 import carpet.api.settings.SettingsManager;
+import carpet.utils.Translations;
 import cn.gcte.xts.CarpetXTSAddition;
 import cn.gcte.xts.XTSExtensionServer;
 import cn.gcte.xts.api.rulesection.v0.SectionRulesManager;
@@ -35,31 +36,38 @@ import java.util.Map;
 
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
-import static cn.gcte.xts.api.rulesection.v0.SectionRulesManager.SECTION_RULES;
 
 public final class SectionCommand {
 
     private static final String PREFIX = "commands.section.";
 
+    /**
+     * Section-level rules. Every entry needs a Mixin hook, so the list is kept
+     * as a plain string array. /section only edits these rules, never Carpet rules.
+     */
+    private static final String[] SECTION_RULES = {
+            "observerNoDetection"
+    };
+
     private static final SimpleCommandExceptionType EXISTS = new SimpleCommandExceptionType(
-            Component.translatableWithFallback(PREFIX + "error.exists", "Section already exists"));
+            Component.literal("Section already exists"));
     private static final SimpleCommandExceptionType NOT_FOUND = new SimpleCommandExceptionType(
-            Component.translatableWithFallback(PREFIX + "error.not_found", "Section not found"));
+            Component.literal("Section not found"));
     private static final SimpleCommandExceptionType RULE_NOT_FOUND = new SimpleCommandExceptionType(
-            Component.translatableWithFallback(PREFIX + "error.rule_not_found", "Rule not found"));
+            Component.literal("Rule not found"));
     private static final SimpleCommandExceptionType OVERLAP = new SimpleCommandExceptionType(
-            Component.translatableWithFallback(PREFIX + "error.overlap", "Section overlaps an existing section: %s"));
+            Component.literal("Section overlaps an existing section"));
     private static final SimpleCommandExceptionType PLAYER_ONLY = new SimpleCommandExceptionType(
-            Component.translatableWithFallback(PREFIX + "error.player_only", "This command can only be used by a player"));
+            Component.literal("This command can only be used by a player"));
 
     private static final SuggestionProvider<CommandSourceStack> SUGGEST_NAMES = (ctx, builder) ->
             SharedSuggestionProvider.suggest(names(ctx.getSource()), builder);
 
-    /** /section rule &lt;name&gt; &lt;tab&gt; -> only SECTION_RULES */
+    /** /section rule &lt;name&gt; &lt;tab&gt; -&gt; only SECTION_RULES */
     private static final SuggestionProvider<CommandSourceStack> SUGGEST_RULES = (ctx, builder) ->
             SharedSuggestionProvider.suggest(Arrays.asList(SECTION_RULES), builder);
 
-    /** /section rule &lt;name&gt; &lt;rule&gt; &lt;tab&gt; -> value suggestions from Carpet, same as /carpet */
+    /** /section rule &lt;name&gt; &lt;rule&gt; &lt;tab&gt; -&gt; value suggestions from Carpet, same as /carpet */
     private static final SuggestionProvider<CommandSourceStack> SUGGEST_RULE_VALUES = (ctx, builder) -> {
         SettingsManager sm = XTSExtensionServer.settingsManager();
         CarpetRule<?> rule = sm == null ? null : sm.getCarpetRule(StringArgumentType.getString(ctx, "rule"));
@@ -115,13 +123,16 @@ public final class SectionCommand {
 
                         .then(literal("render")
                                 .executes(c -> renderInfo(c.getSource()))
-                                .then(literal("off")
-                                        .executes(c -> renderOff(c.getSource())))
-                                .then(literal("on")
-                                        .executes(c -> renderOn(c.getSource())))
-                                .then(literal("color")
-                                        .then(argument("color", colorArg())
-                                                .executes(c -> renderColor(c.getSource(), getColor(c, "color"))))))
+                                .then(argument("name", StringArgumentType.word())
+                                        .suggests(SUGGEST_NAMES)
+                                        .then(literal("off")
+                                                .executes(SectionCommand::renderOff))
+                                        .then(literal("on")
+                                                .executes(SectionCommand::renderOn))
+                                        .then(literal("color")
+                                                .then(argument("color", colorArg())
+                                                        .executes(c -> renderColor(c, getColor(c, "color"))))))
+                                )
 
                         .then(literal("rule")
                                 .then(argument("name", StringArgumentType.word())
@@ -150,15 +161,34 @@ public final class SectionCommand {
     }
 
 
+    /**
+     * Resolves the key against Carpet's server-side language map and returns a literal
+     * component. Encoding a literal never triggers "needs to be parsed as component".
+     */
+    private static Component msg(String key, String fallback, Object... args) {
+        String pattern = null;
+        try {
+            pattern = Translations.tr(key);
+        } catch (Throwable ignored) {
+        }
+        if (pattern == null || pattern.isEmpty() || pattern.equals(key)) pattern = fallback;
+        try {
+            return Component.literal(String.format(pattern, args));
+        } catch (Exception e) {
+            return Component.literal(fallback);
+        }
+    }
+
+
     private static Section section(CommandSourceStack src, String name) {
         return SectionSavedData.get(src.getLevel().getServer().overworld()).get(name);
     }
 
-    private static boolean isNotSectionRule(String rule) {
+    private static boolean isSectionRule(String rule) {
         for (String s : SECTION_RULES) {
-            if (s.equals(rule)) return false;
+            if (s.equals(rule)) return true;
         }
-        return true;
+        return false;
     }
 
 
@@ -175,8 +205,7 @@ public final class SectionCommand {
         checkOverlap(data, s);
         data.put(s);
         SectionRenderManager.getInstance().reload();
-        src.sendSuccess(() -> Component.translatableWithFallback(
-                PREFIX + "create.aabb", "Created AABB section '%s'", name), true);
+        src.sendSuccess(() -> msg(PREFIX + "create.aabb", "Created AABB section '%s'", name), true);
         return 1;
     }
 
@@ -190,8 +219,7 @@ public final class SectionCommand {
         checkOverlap(data, s);
         data.put(s);
         SectionRenderManager.getInstance().reload();
-        src.sendSuccess(() -> Component.translatableWithFallback(
-                PREFIX + "create.sphere", "Created sphere section '%s'", name), true);
+        src.sendSuccess(() -> msg(PREFIX + "create.sphere", "Created sphere section '%s'", name), true);
         return 1;
     }
 
@@ -209,51 +237,63 @@ public final class SectionCommand {
         SectionRulesManager.getInstance().removeSection(s);
         SectionRenderManager.getInstance().reload();
         SectionRenderManager.getInstance().forget(name);
-        src.sendSuccess(() -> Component.translatableWithFallback(
-                PREFIX + "remove", "Removed section '%s'", name), true);
+        src.sendSuccess(() -> msg(PREFIX + "remove", "Removed section '%s'", name), true);
         return 1;
     }
 
-    private static int renderOff(CommandSourceStack src) throws CommandSyntaxException {
+    private static int renderOff(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        final var src = ctx.getSource();
         ServerPlayer p = requirePlayer(src);
+        final var name = StringArgumentType.getString(ctx, "name");
+        final var section = SectionRulesManager.getInstance().getSection(name);
+        if (section == null) throw NOT_FOUND.create();
+        section.setRenderInWorld(false);
+        SectionSavedData.markDirty();
         SectionRenderManager.getInstance().hideAll(p);
-        src.sendSuccess(() -> Component.translatableWithFallback(
-                PREFIX + "render.off", "Section rendering hidden"), false);
+        src.sendSuccess(() -> msg(PREFIX + "render.off", "Section rendering hidden"), false);
         return 1;
     }
 
-    private static int renderOn(CommandSourceStack src) throws CommandSyntaxException {
+    private static int renderOn(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        final var src = ctx.getSource();
         ServerPlayer p = requirePlayer(src);
         SectionRenderManager.getInstance().showAll(p);
-        src.sendSuccess(() -> Component.translatableWithFallback(
-                PREFIX + "render.on", "Section rendering shown"), false);
+        final var name = StringArgumentType.getString(ctx, "name");
+        final var section = SectionRulesManager.getInstance().getSection(name);
+        if (section == null) throw NOT_FOUND.create();
+        section.setRenderInWorld(true);
+        SectionSavedData.markDirty();
+        src.sendSuccess(() -> msg(PREFIX + "render.on", "Section rendering shown"), false);
         return 1;
     }
 
-    private static int renderColor(CommandSourceStack src, Integer color) throws CommandSyntaxException {
+    private static int renderColor(CommandContext<CommandSourceStack> ctx, Integer color) throws CommandSyntaxException {
+        final var src = ctx.getSource();
         ServerPlayer p = requirePlayer(src);
+        final var name = StringArgumentType.getString(ctx, "name");
+        final var section = SectionRulesManager.getInstance().getSection(name);
+        if (section == null) throw NOT_FOUND.create();
+        section.setRenderColor(new ColorRGBA(color));
+        SectionSavedData.markDirty();
         SectionRenderManager.getInstance().showAll(p, color);
-        src.sendSuccess(() -> Component.translatableWithFallback(
-                PREFIX + "render.color", "Section rendering colour updated"), false);
+        src.sendSuccess(() -> msg(PREFIX + "render.color", "Section rendering colour updated"), false);
         return 1;
     }
 
     private static int renderInfo(CommandSourceStack src) throws CommandSyntaxException {
         ServerPlayer p = requirePlayer(src);
         int count = SectionRenderManager.getInstance().activeCount(p);
-        src.sendSuccess(() -> Component.translatableWithFallback(
-                PREFIX + "render.info", "Active section renders: %s", count), false);
+        src.sendSuccess(() -> msg(PREFIX + "render.info", "Active section renders: %s", count), false);
         return count;
     }
 
     private static int ruleInfo(CommandSourceStack src, String name, String rule) throws CommandSyntaxException {
         Section s = section(src, name);
         if (s == null) throw NOT_FOUND.create();
-        if (isNotSectionRule(rule)) throw RULE_NOT_FOUND.create();
+        if (!isSectionRule(rule)) throw RULE_NOT_FOUND.create();
         var access = SectionRulesManager.getInstance().getRuleAccess(s);
         Object value = access == null ? null : access.getRuleValue(rule);
-        src.sendSuccess(() -> Component.translatableWithFallback(
-                PREFIX + "rule.info", "%s.%s = %s", name, rule, String.valueOf(value)), false);
+        src.sendSuccess(() -> msg(PREFIX + "rule.info", "%s.%s = %s", name, rule, String.valueOf(value)), false);
         return 1;
     }
 
@@ -261,29 +301,23 @@ public final class SectionCommand {
             throws CommandSyntaxException {
         Section s = section(src, name);
         if (s == null) throw NOT_FOUND.create();
-        if (isNotSectionRule(rule)) throw RULE_NOT_FOUND.create();
-        var access = SectionRulesManager.getInstance().getRuleAccess(s);
-        if (access == null) throw NOT_FOUND.create();
-        access.setRuleValue(rule, parse(value));
+        if (!isSectionRule(rule)) throw RULE_NOT_FOUND.create();
+        SectionRulesManager.getInstance().setRuleValue(s, rule, parse(value));
         SectionRenderManager.getInstance().update(name);
-        src.sendSuccess(() -> Component.translatableWithFallback(
-                PREFIX + "rule.set", "Set %s.%s = %s", name, rule, value), true);
+        src.sendSuccess(() -> msg(PREFIX + "rule.set", "Set %s.%s = %s", name, rule, value), true);
         return 1;
     }
 
-    private static int list(@NotNull CommandSourceStack src) {
+    private static int list(CommandSourceStack src) {
         SectionSavedData data = SectionSavedData.get(src.getLevel().getServer().overworld());
         Map<String, Section> map = data.sections();
         if (map.isEmpty()) {
-            src.sendSuccess(() -> Component.translatableWithFallback(
-                    PREFIX + "list.empty", "No sections defined"), false);
+            src.sendSuccess(() -> msg(PREFIX + "list.empty", "No sections defined"), false);
             return 0;
         }
-        src.sendSuccess(() -> Component.translatableWithFallback(
-                PREFIX + "list.header", "Sections (%s):", map.size()), false);
+        src.sendSuccess(() -> msg(PREFIX + "list.header", "Sections (%s):", map.size()), false);
         for (Section s : map.values()) {
-            src.sendSuccess(() -> Component.translatableWithFallback(
-                    PREFIX + "list.entry", " - %s @ %s", s.name(), shape(s)), false);
+            src.sendSuccess(() -> msg(PREFIX + "list.entry", " - %s @ %s", s.name(), shape(s)), false);
         }
         return map.size();
     }
@@ -292,26 +326,16 @@ public final class SectionCommand {
         Section s = section(src, name);
         if (s == null) throw NOT_FOUND.create();
 
-        src.sendSuccess(() -> Component.translatableWithFallback(
-                PREFIX + "info.header", "Section: %s", s.name()), false);
-        src.sendSuccess(() -> Component.translatableWithFallback(
-                PREFIX + "info.shape", "  shape: %s", shape(s)), false);
-        src.sendSuccess(() -> Component.translatableWithFallback(
-                PREFIX + "info.dimension", "  dimension: %s", s.dimension().location()), false);
-        src.sendSuccess(() -> Component.translatableWithFallback(
-                PREFIX + "info.color", "  color: %s", s.renderColor()), false);
+        src.sendSuccess(() -> msg(PREFIX + "info.header", "Section: %s", s.name()), false);
+        src.sendSuccess(() -> msg(PREFIX + "info.shape", "  shape: %s", shape(s)), false);
+        src.sendSuccess(() -> msg(PREFIX + "info.dimension", "  dimension: %s", s.dimension().location()), false);
+        src.sendSuccess(() -> msg(PREFIX + "info.color", "  color: %s",
+                String.format("#%08X", s.renderColor().rgba())), false);
         var access = SectionRulesManager.getInstance().getRuleAccess(s);
-        if (SECTION_RULES.length == 0) {
-            src.sendSuccess(() -> Component.translatableWithFallback(
-                    PREFIX + "info.rules_empty", "  rules: (none)"), false);
-        } else {
-            src.sendSuccess(() -> Component.translatableWithFallback(
-                    PREFIX + "info.rules_header", "  rules:"), false);
-            for (String rule : SECTION_RULES) {
-                Object value = access == null ? null : access.getRuleValue(rule);
-                src.sendSuccess(() -> Component.translatableWithFallback(
-                        PREFIX + "info.rule_entry", "    %s = %s", rule, String.valueOf(value)), false);
-            }
+        src.sendSuccess(() -> msg(PREFIX + "info.rules_header", "  rules:"), false);
+        for (String rule : SECTION_RULES) {
+            Object value = access == null ? null : access.getRuleValue(rule);
+            src.sendSuccess(() -> msg(PREFIX + "info.rule_entry", "    %s = %s", rule, String.valueOf(value)), false);
         }
         return 1;
     }
@@ -353,6 +377,7 @@ public final class SectionCommand {
         return new ArrayList<>(data.sections().keySet());
     }
 
+    // ---- Brigadier colour helpers (preprocessor cross-version) ----
 
     private static ColorArgument colorArg() {
         //#if MC<260200

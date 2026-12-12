@@ -18,6 +18,10 @@ public interface Section extends Comparable<Section> {
 
     ColorRGBA renderColor();
 
+    void setRenderInWorld(boolean renderInWorld);
+
+    void setRenderColor(ColorRGBA renderColor);
+
     boolean contains(double x, double y, double z, ResourceKey<Level> dimension);
 
     boolean hasPublicArea(Section other);

@@ -4,14 +4,13 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.network.ServerPlayerConnection;
 import net.minecraft.util.ColorRGBA;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.UnmodifiableView;
-import xiaotianmcx.serverrender.bases.ColoredRender;
 import xiaotianmcx.serverrender.FakeEntity;
+import xiaotianmcx.serverrender.bases.ColoredRender;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -22,11 +21,13 @@ import java.util.Set;
 /**
  * Renders an {@link AABB} as a wireframe box made of 12 {@code block_display} edges.
  *
+ * <p>Each edge's FakeEntity anchor is its world position; translation is always
+ * {@link Vec3#ZERO}, so spawn and refresh agree regardless of FORCE_LOAD.</p>
+ *
  * @author XiaotianMCX
  */
 public class AABBRender implements ColoredRender {
 
-    private static final BlockState EDGE_STATE = Blocks.DIAMOND_BLOCK.defaultBlockState();
     private static final float THICKNESS = 0.05f;
 
     private final AABB box;
@@ -39,34 +40,23 @@ public class AABBRender implements ColoredRender {
     private boolean rendering = false;
     private boolean hideable = false;
 
-    /**
-     * Creates a box render.
-     *
-     * @param box       the world-space bounds
-     * @param color     the ARGB glow colour override
-     * @param dimension the dimension this box belongs to
-     */
     public AABBRender(AABB box, int color, ResourceKey<Level> dimension) {
         this.box = box;
         this.color = color;
         this.dimension = dimension;
-        this.edges = new FakeEntity[12];
-        for (int i = 0; i < 12; i++) edges[i] = new FakeEntity(Vec3.ZERO);
+
+        List<Edge> list = buildEdges();
+        this.edges = new FakeEntity[list.size()];
+        for (int i = 0; i < list.size(); i++) {
+            // anchor == world position of the edge
+            this.edges[i] = new FakeEntity(anchorFor(list.get(i)));
+        }
     }
 
-    /**
-     * Creates a box render with the default white colour.
-     *
-     * @param box       the world-space bounds
-     * @param dimension the dimension this box belongs to
-     */
     public AABBRender(AABB box, ResourceKey<Level> dimension) {
         this(box, 0xFFFFFFFF, dimension);
     }
 
-    /**
-     * @return the rendered box
-     */
     public AABB box() {
         return box;
     }
@@ -75,14 +65,14 @@ public class AABBRender implements ColoredRender {
     public void renderStart() {
         if (rendering) return;
         rendering = true;
-        for (ServerPlayerConnection c : viewers) doRender(c);
+        for (ServerPlayerConnection c : new HashSet<>(viewers)) doRender(c);
     }
 
     @Override
     public void renderStop() {
         if (!rendering) return;
         rendering = false;
-        for (ServerPlayerConnection c : viewers) doRemove(c);
+        for (ServerPlayerConnection c : new HashSet<>(viewers)) doRemove(c);
     }
 
     @Override
@@ -114,24 +104,16 @@ public class AABBRender implements ColoredRender {
     }
 
     @Override
-    public void hideable() {
-        this.hideable = true;
-    }
+    public void hideable() { this.hideable = true; }
 
     @Override
-    public void hideable(boolean hideable) {
-        this.hideable = hideable;
-    }
+    public void hideable(boolean hideable) { this.hideable = hideable; }
 
     @Override
-    public boolean isHideable() {
-        return hideable;
-    }
+    public boolean isHideable() { return hideable; }
 
     @Override
-    public boolean isRendering() {
-        return rendering;
-    }
+    public boolean isRendering() { return rendering; }
 
     @Override
     public boolean isVisible(ServerPlayerConnection connection, Vec3 pos, ResourceKey<Level> dimension) {
@@ -141,54 +123,55 @@ public class AABBRender implements ColoredRender {
     }
 
     @Override
-    public int id() {
-        return edges[0].id();
-    }
+    public int id() { return edges[0].id(); }
 
     @Override
-    public ResourceKey<Level> dimension() {
-        return dimension;
-    }
+    public ResourceKey<Level> dimension() { return dimension; }
 
     @Override
     public void update() {
-        for (ServerPlayerConnection c : viewers) {
-            if (spawned.contains(c)) {
-                doRefresh(c);
-            } else {
-                doRender(c);
-            }
+        for (ServerPlayerConnection c : new HashSet<>(viewers)) {
+            if (spawned.contains(c)) doRefresh(c);
+            else doRender(c);
         }
     }
 
     private void doRender(ServerPlayerConnection conn) {
-        int i = 0;
-        for (Edge e : buildEdges()) {
-            FakeEntity fake = edges[i++];
-            Vec3 t = translationFor(e);
-            fake.spawnBlockDisplay(conn, EDGE_STATE, t, scale(len(e), e.axis), color);
+        List<Edge> list = buildEdges();
+        BlockState state = edgeBlockState();
+        for (int i = 0; i < list.size(); i++) {
+            Edge e = list.get(i);
+            edges[i].spawnBlockDisplay(conn, state, Vec3.ZERO, scaleFor(e), color);
         }
         spawned.add(conn);
     }
 
     private void doRefresh(ServerPlayerConnection conn) {
-        int i = 0;
-        for (Edge e : buildEdges()) {
-            FakeEntity fake = edges[i++];
-            Vec3 t = translationFor(e);
-            fake.refreshBlockDisplay(conn, EDGE_STATE, t, scale(len(e), e.axis), color);
+        List<Edge> list = buildEdges();
+        BlockState state = edgeBlockState();
+        for (int i = 0; i < list.size(); i++) {
+            Edge e = list.get(i);
+            edges[i].refreshBlockDisplay(conn, state, Vec3.ZERO, scaleFor(e), color);
         }
     }
 
     /**
-     * block_display scales from the model's min corner (0,0,0).
-     * translation must place that corner, then the cube grows toward +axis.
+     * The anchor equals the world position of the edge's min corner.
      */
-    private static Vec3 translationFor(Edge e) {
+    private static Vec3 anchorFor(Edge e) {
         return switch (e.axis) {
             case X -> new Vec3(e.from.x, e.from.y - THICKNESS / 2.0, e.from.z - THICKNESS / 2.0);
             case Y -> new Vec3(e.from.x - THICKNESS / 2.0, e.from.y, e.from.z - THICKNESS / 2.0);
             case Z -> new Vec3(e.from.x - THICKNESS / 2.0, e.from.y - THICKNESS / 2.0, e.from.z);
+        };
+    }
+
+    private static Vec3 scaleFor(Edge e) {
+        double len = e.from.distanceTo(e.to);
+        return switch (e.axis) {
+            case X -> new Vec3(len, THICKNESS, THICKNESS);
+            case Y -> new Vec3(THICKNESS, len, THICKNESS);
+            case Z -> new Vec3(THICKNESS, THICKNESS, len);
         };
     }
 
@@ -199,22 +182,6 @@ public class AABBRender implements ColoredRender {
         spawned.remove(conn);
     }
 
-    private static Vec3 scale(Edge e) {
-        return scale(e.from.distanceTo(e.to), e.axis);
-    }
-
-    private static Vec3 scale(double len, Axis axis) {
-        return switch (axis) {
-            case X -> new Vec3(len, THICKNESS, THICKNESS);
-            case Y -> new Vec3(THICKNESS, len, THICKNESS);
-            case Z -> new Vec3(THICKNESS, THICKNESS, len);
-        };
-    }
-
-    private static double len(Edge e) {
-        return e.from.distanceTo(e.to);
-    }
-
     @Override
     public ColorRGBA getColor() {
         return new ColorRGBA(color);
@@ -223,6 +190,13 @@ public class AABBRender implements ColoredRender {
     @Override
     public void setColor(ColorRGBA color) {
         this.color = color.rgba();
+        for (ServerPlayerConnection conn : new HashSet<>(connections())) {
+            if (spawned.contains(conn)) doRefresh(conn);
+        }
+    }
+
+    private BlockState edgeBlockState() {
+        return ColoredRender.ColorToBlock.nearestBlock(this.color);
     }
 
     private enum Axis { X, Y, Z }

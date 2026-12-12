@@ -63,23 +63,28 @@ public final class SectionRenderManager {
      * that is in the matching dimension. Old renders are stopped and removed first.
      */
     public synchronized void reload() {
-        for (ServerRender r : renders.values()) r.renderStop();
-        renders.clear();
-
         MinecraftServer server = CarpetServer.minecraft_server;
         if (server == null) return;
 
+        for (ServerRender r : renders.values()) r.renderStop();
+        renders.clear();
+
+        load(server);
+    }
+
+    private void load(MinecraftServer server) {
         for (Section section : SectionRulesManager.getInstance().getSections()) {
             ServerRender render = createRender(section);
             if (render == null) continue;
 
             render.hideable(true);
-            if (hidden.contains(section.name())) continue;
 
             render.renderStart();
-            for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-                if (p.level().dimension().equals(section.dimension())) {
-                    render.renderTo(p.connection);
+            if (! hidden.contains(section.name())) {
+                for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+                    if (p.level().dimension().equals(section.dimension())) {
+                        render.renderTo(p.connection);
+                    }
                 }
             }
             renders.put(section.name(), render);
@@ -92,6 +97,7 @@ public final class SectionRenderManager {
      * @param player the player who joined
      */
     public void onPlayerJoin(ServerPlayer player) {
+        reload();
         ResourceKey<Level> dim = player.level().dimension();
         for (Map.Entry<String, ServerRender> e : renders.entrySet()) {
             if (hidden.contains(e.getKey())) continue;
@@ -177,10 +183,10 @@ public final class SectionRenderManager {
 
     public void showAll(ServerPlayer p, Integer colorRGBA) {
         for (Map.Entry<String, ServerRender> e : renders.entrySet()) {
-            if (hidden.contains(e.getKey())) continue;
+            hidden.remove(e.getKey());
             if (! e.getValue().isRendering()) e.getValue().renderStart();
             if (isSameDimension(e.getValue(), p.level().dimension())) {
-                if (colorRGBA != null && e instanceof ColoredRender coloredRender) {
+                if (colorRGBA != null && e.getValue() instanceof ColoredRender coloredRender) {
                     coloredRender.setColor(new ColorRGBA(colorRGBA));
                 }
                 e.getValue().renderTo(p.connection);

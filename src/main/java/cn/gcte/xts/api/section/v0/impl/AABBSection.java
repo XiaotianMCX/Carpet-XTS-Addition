@@ -2,6 +2,7 @@ package cn.gcte.xts.api.section.v0.impl;
 
 import cn.gcte.xts.api.section.v0.Section;
 import cn.gcte.xts.compat.IdentifierCompat;
+import cn.gcte.xts.features.section.SectionSavedData;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -14,8 +15,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
-import static java.lang.Math.clamp;
 
 @SuppressWarnings("unused")
 public class AABBSection implements Section {
@@ -43,8 +42,8 @@ public class AABBSection implements Section {
     private final int priority;
     private final AABB section;
     private final ResourceKey<Level> dimension;
-    private final boolean renderInWorld;
-    private final ColorRGBA renderColor;
+    private boolean renderInWorld;
+    private ColorRGBA renderColor;
 
     public AABBSection(String name, int priority, @NotNull AABB section,
                        @NotNull ResourceKey<Level> dimension,
@@ -88,6 +87,16 @@ public class AABBSection implements Section {
     @Override
     public ColorRGBA renderColor() {
         return renderColor;
+    }
+
+    @Override
+    public void setRenderInWorld(boolean renderInWorld) {
+        this.renderInWorld = renderInWorld;
+    }
+
+    @Override
+    public void setRenderColor(ColorRGBA renderColor) {
+        this.renderColor = renderColor;
     }
 
     @Override

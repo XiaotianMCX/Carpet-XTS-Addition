@@ -8,6 +8,7 @@ import net.minecraft.world.level.storage.LevelResource;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -56,6 +57,45 @@ public final class SectionRuleSupport {
         }
 
         LOGGER.info("[Section] Loaded {} section(s) with rule overrides", sections.size());
+    }
+
+    public static void writeSectionRules(Section section, RuleAccess rules) {
+        if (CarpetServer.minecraft_server == null) return;
+
+        Path sectionsDir = CarpetServer.minecraft_server
+                .getWorldPath(LevelResource.ROOT)
+                .resolve(SECTIONS_DIR);
+
+        Path file = sectionsDir.resolve(section.name() + ".conf");
+
+        try {
+            Files.createDirectories(sectionsDir);
+            try (BufferedWriter writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
+                for (final var rule : rules.rules()) {
+                    final Object value = rules.getRuleValue(rule);
+                    writer.write(rule + "=" + value);
+                    writer.newLine();
+                }
+            }
+        } catch (IOException e) {
+            LOGGER.warn("[Section] Failed to write section rules: {}", file, e);
+        }
+    }
+
+    public static void removeFile(Section section) {
+        if (CarpetServer.minecraft_server == null) return;
+
+        Path sectionsDir = CarpetServer.minecraft_server
+                .getWorldPath(LevelResource.ROOT)
+                .resolve(SECTIONS_DIR);
+
+        Path file = sectionsDir.resolve(section.name() + ".conf");
+
+        try {
+            Files.deleteIfExists(file);
+        } catch (IOException e) {
+            LOGGER.warn("[Section] Failed to delete section rules file: {}", file, e);
+        }
     }
 
     private static void parseFile(Path file, RuleAccess rules) {

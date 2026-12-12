@@ -1,5 +1,6 @@
 package cn.gcte.xts.features.section;
 
+import carpet.CarpetServer;
 import cn.gcte.xts.api.section.v0.Section;
 import com.mojang.serialization.Codec;
 import net.minecraft.server.level.ServerLevel;
@@ -10,6 +11,8 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
 import java.util.Map;
+
+import static cn.gcte.xts.api.section.v0.impl.AABBSection.OVERWORLD;
 
 public class SectionSavedData extends SavedData {
 
@@ -29,12 +32,12 @@ public class SectionSavedData extends SavedData {
             DataFixTypes.PLAYER
     );
 
-    private final Map<String, Section> sections = new HashMap<>();
+    private static final Map<String, Section> sections = new HashMap<>();
 
     public SectionSavedData() {}
 
     public SectionSavedData(Map<String, Section> sections) {
-        this.sections.putAll(sections);
+        sections.putAll(sections);
     }
 
     public Map<String, Section> sections() {
@@ -48,17 +51,27 @@ public class SectionSavedData extends SavedData {
     public void put(Section section) {
         sections.put(section.name(), section);
         setDirty();
-
-        SectionRenderManager.getInstance().reload();
     }
 
     public void remove(String name) {
         if (sections.remove(name) != null) setDirty();
+    }
 
+    public static @NotNull SectionSavedData get(@NotNull ServerLevel level) {
+        return level.getDataStorage().computeIfAbsent(TYPE);
+    }
+
+    @Override
+    public void setDirty() {
+        super.setDirty();
         SectionRenderManager.getInstance().reload();
     }
 
-    public static @NotNull SectionSavedData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(TYPE);
+    public static void markDirty() {
+        if (CarpetServer.minecraft_server == null) return;
+        final var level = CarpetServer.minecraft_server.getLevel(OVERWORLD);
+        if (level != null) {
+            get(level).setDirty();
+        }
     }
 }

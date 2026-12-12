@@ -55,7 +55,7 @@ public interface ColoredRender extends ServerRender {
          * @param argb the colour in 0xAARRGGBB form
          * @return the nearest concrete block state
          */
-        static BlockState nearestBlock(int argb) {
+        public static BlockState nearestBlock(int argb) {
             return CONCRETE[nearestIndex(argb)];
         }
 

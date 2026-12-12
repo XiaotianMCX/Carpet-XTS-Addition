@@ -40,8 +40,8 @@ public class SphereSection implements Section {
     private final Vec3 center;
     private final double radius;
     private final ResourceKey<Level> dimension;
-    private final boolean renderInWorld;
-    private final ColorRGBA renderColor;
+    private boolean renderInWorld;
+    private ColorRGBA renderColor;
 
     public SphereSection(String name, int priority, @NotNull Vec3 center, double radius,
                          @NotNull ResourceKey<Level> dimension,
@@ -98,6 +98,16 @@ public class SphereSection implements Section {
     @Override
     public ColorRGBA renderColor() {
         return renderColor;
+    }
+
+    @Override
+    public void setRenderInWorld(boolean renderInWorld) {
+        this.renderInWorld = renderInWorld;
+    }
+
+    @Override
+    public void setRenderColor(ColorRGBA renderColor) {
+        this.renderColor = renderColor;
     }
 
     @Override

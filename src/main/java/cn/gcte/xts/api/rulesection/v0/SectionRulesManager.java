@@ -92,6 +92,15 @@ public final class SectionRulesManager {
         return Set.copyOf(sectionToRules.keySet());
     }
 
+    public void setRuleValue(Section section, String rule, @Nullable Object value) {
+        var ruleAccess = getInstance().getRuleAccess(section);
+        if (ruleAccess != null) {
+            ruleAccess.setRuleValue(rule, value);
+        }
+
+        SectionRuleSupport.writeSectionRules(section, ruleAccess);
+    }
+
     public static final String[] SECTION_RULES = {
             "observerNoDetection"
     };
