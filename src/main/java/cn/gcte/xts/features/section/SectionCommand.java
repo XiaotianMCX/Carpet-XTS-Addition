@@ -394,13 +394,20 @@ public final class SectionCommand {
 
     // ---- Brigadier colour helpers (preprocessor cross-version) ----
 
+    //#if MC<260200
     private static ColorArgument colorArg() {
-        //#if MC<260200
         return ColorArgument.color();
-        //#else
-        //$$ return net.minecraft.commands.arguments.HexColorArgument.hexColor();
-        //#endif
     }
+    //#elseif MC<260400
+    //$$ private static HexColorArgument colorArg() {
+    //$$    return net.minecraft.commands.arguments.HexColorArgument.hexColor();
+    //$$ }
+    //#else
+    //$$ private static com.mojang.brigadier.arguments.ArgumentType<Integer> colorArg() {
+    //$$    return net.minecraft.commands.arguments.HexColorArgument.hexColor();
+    //$$ }
+    //#endif
+
 
     private static Integer getColor(CommandContext<CommandSourceStack> c, String key) {
         //#if MC<260200

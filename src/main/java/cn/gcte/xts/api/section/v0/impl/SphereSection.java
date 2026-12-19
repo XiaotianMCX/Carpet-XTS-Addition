@@ -132,9 +132,9 @@ public class SphereSection implements Section {
         }
         if (other instanceof AABBSection o) {
             AABB box = o.section();
-            double cx = Mth.clamp(center.x, box.minX, box.maxX);
-            double cy = Mth.clamp(center.y, box.minY, box.maxY);
-            double cz = Mth.clamp(center.z, box.minZ, box.maxZ);
+            double cx = Math.clamp(center.x, box.minX, box.maxX);
+            double cy = Math.clamp(center.y, box.minY, box.maxY);
+            double cz = Math.clamp(center.z, box.minZ, box.maxZ);
             double dx = center.x - cx;
             double dy = center.y - cy;
             double dz = center.z - cz;

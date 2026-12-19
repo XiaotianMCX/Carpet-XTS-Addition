@@ -2,14 +2,12 @@ package cn.gcte.xts.api.section.v0.impl;
 
 import cn.gcte.xts.api.section.v0.Section;
 import cn.gcte.xts.compat.IdentifierCompat;
-import cn.gcte.xts.features.section.SectionSavedData;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.ColorRGBA;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -112,9 +110,9 @@ public class AABBSection implements Section {
         }
         if (other instanceof SphereSection o) {
             Vec3 c = o.center();
-            double nx = Mth.clamp(c.x, section.minX, section.maxX);
-            double ny = Mth.clamp(c.y, section.minY, section.maxY);
-            double nz = Mth.clamp(c.z, section.minZ, section.maxZ);
+            double nx = Math.clamp(c.x, section.minX, section.maxX);
+            double ny = Math.clamp(c.y, section.minY, section.maxY);
+            double nz = Math.clamp(c.z, section.minZ, section.maxZ);
             double dx = c.x - nx;
             double dy = c.y - ny;
             double dz = c.z - nz;

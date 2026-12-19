@@ -31,8 +31,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class SphereRender implements ColoredRender {
 
-    private static final BlockState EDGE_STATE = Blocks.LIGHT.defaultBlockState();
-
     private static final float THICKNESS = 0.02f;
 
     private static final int DEFAULT_RINGS = 3;
@@ -56,6 +54,7 @@ public class SphereRender implements ColoredRender {
     private final Set<ServerPlayerConnection> viewers = ConcurrentHashMap.newKeySet();
 
     private int color;
+    private BlockState edgeState;
     private boolean rendering = false;
     private boolean hideable = false;
 
@@ -122,6 +121,7 @@ public class SphereRender implements ColoredRender {
         this.radius = radius;
         this.color = color;
         this.dimension = dimension;
+        this.edgeState = ColoredRender.ColorToBlock.nearestBlock(color);
 
         this.rings = rings;
         this.segments = segments;
@@ -137,7 +137,7 @@ public class SphereRender implements ColoredRender {
 
         this.edges = new FakeEntity[segmentsCache.size()];
         for (int i = 0; i < edges.length; i++) {
-            edges[i] = new FakeEntity(Vec3.ZERO);
+            edges[i] = new FakeEntity(segmentsCache.get(i).from);
         }
     }
 
@@ -327,10 +327,10 @@ public class SphereRender implements ColoredRender {
         int i = 0;
         for (Segment segment : segmentsCache) {
             FakeEntity fake = edges[i++];
-            Vec3 translation = segment.from.subtract(fake.pos());
+            Vec3 translation = Vec3.ZERO;
             Vec3 scale = scale(segment.from, segment.to);
 
-            fake.spawnBlockDisplay(conn, EDGE_STATE, translation, scale, color);
+            fake.spawnBlockDisplay(conn, edgeState, translation, scale, color);
         }
     }
 
@@ -338,10 +338,10 @@ public class SphereRender implements ColoredRender {
         int i = 0;
         for (Segment segment : segmentsCache) {
             FakeEntity fake = edges[i++];
-            Vec3 translation = segment.from.subtract(fake.pos());
+            Vec3 translation = Vec3.ZERO;
             Vec3 scale = scale(segment.from, segment.to);
 
-            fake.spawnBlockDisplay(conn, EDGE_STATE, translation, scale, color);
+            fake.refreshBlockDisplay(conn, edgeState, translation, scale, color);
         }
     }
 
@@ -385,6 +385,10 @@ public class SphereRender implements ColoredRender {
     @Override
     public void setColor(@NotNull ColorRGBA color) {
         this.color = color.rgba();
+        this.edgeState = ColoredRender.ColorToBlock.nearestBlock(this.color);
+        if (rendering) {
+            update();
+        }
     }
 
     private List<Segment> buildSegments() {
