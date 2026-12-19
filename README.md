@@ -42,6 +42,7 @@
 | `reloadServerProperties`      | 重载命令重载服务器配置 | boolean | `false` | `XTS`, `COMMAND`, `FEATURE` |
 | `restartServerCommand`        | 重启服务器命令     | String  | `false` | `XTS`, `COMMAND`            |
 | `restartServerScriptPath`     | 重启服务器脚本路径   | String  | `none`  | `XTS`                       |
+| `enableSection`               | 启用区域规则      | boolean | `false` | `XTS`, `EXPERIMENTAL`       |
 
 详细语义、选项与坑点见上方文档链接。
 See the docs above for full semantics, options and caveats.
