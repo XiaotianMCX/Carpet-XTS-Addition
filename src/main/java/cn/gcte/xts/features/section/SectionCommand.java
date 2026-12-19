@@ -30,7 +30,6 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -40,14 +39,6 @@ import static net.minecraft.commands.Commands.literal;
 public final class SectionCommand {
 
     private static final String PREFIX = "commands.section.";
-
-    /**
-     * Section-level rules. Every entry needs a Mixin hook, so the list is kept
-     * as a plain string array. /section only edits these rules, never Carpet rules.
-     */
-    private static final String[] SECTION_RULES = {
-            "observerNoDetection"
-    };
 
     private static final SimpleCommandExceptionType EXISTS = new SimpleCommandExceptionType(
             Component.literal("Section already exists"));
@@ -63,11 +54,9 @@ public final class SectionCommand {
     private static final SuggestionProvider<CommandSourceStack> SUGGEST_NAMES = (ctx, builder) ->
             SharedSuggestionProvider.suggest(names(ctx.getSource()), builder);
 
-    /** /section rule &lt;name&gt; &lt;tab&gt; -&gt; only SECTION_RULES */
     private static final SuggestionProvider<CommandSourceStack> SUGGEST_RULES = (ctx, builder) ->
-            SharedSuggestionProvider.suggest(Arrays.asList(SECTION_RULES), builder);
+            SharedSuggestionProvider.suggest(SectionRulesManager.getRegisteredRules(), builder);
 
-    /** /section rule &lt;name&gt; &lt;rule&gt; &lt;tab&gt; -&gt; value suggestions from Carpet, same as /carpet */
     private static final SuggestionProvider<CommandSourceStack> SUGGEST_RULE_VALUES = (ctx, builder) -> {
         SettingsManager sm = XTSExtensionServer.settingsManager();
         CarpetRule<?> rule = sm == null ? null : sm.getCarpetRule(StringArgumentType.getString(ctx, "rule"));
@@ -177,10 +166,6 @@ public final class SectionCommand {
     }
 
 
-    /**
-     * Resolves the key against Carpet's server-side language map and returns a literal
-     * component. Encoding a literal never triggers "needs to be parsed as component".
-     */
     private static Component msg(String key, String fallback, Object... args) {
         String pattern = null;
         try {
@@ -200,11 +185,11 @@ public final class SectionCommand {
         return SectionSavedData.get(src.getLevel().getServer().overworld()).get(name);
     }
 
-    private static boolean isSectionRule(String rule) {
-        for (String s : SECTION_RULES) {
-            if (s.equals(rule)) return true;
+    private static boolean isNotSectionRule(String rule) {
+        for (String s : SectionRulesManager.getRegisteredRules()) {
+            if (s.equals(rule)) return false;
         }
-        return false;
+        return true;
     }
 
 
@@ -305,7 +290,7 @@ public final class SectionCommand {
     private static int ruleInfo(CommandSourceStack src, String name, String rule) throws CommandSyntaxException {
         Section s = section(src, name);
         if (s == null) throw NOT_FOUND.create();
-        if (!isSectionRule(rule)) throw RULE_NOT_FOUND.create();
+        if (isNotSectionRule(rule)) throw RULE_NOT_FOUND.create();
         var access = SectionRulesManager.getInstance().getRuleAccess(s);
         Object value = access == null ? null : access.getRuleValue(rule);
         src.sendSuccess(() -> msg(PREFIX + "rule.info", "%s.%s = %s", name, rule, String.valueOf(value)), false);
@@ -316,7 +301,7 @@ public final class SectionCommand {
             throws CommandSyntaxException {
         Section s = section(src, name);
         if (s == null) throw NOT_FOUND.create();
-        if (!isSectionRule(rule)) throw RULE_NOT_FOUND.create();
+        if (isNotSectionRule(rule)) throw RULE_NOT_FOUND.create();
         SectionRulesManager.getInstance().setRuleValue(s, rule, parse(value));
         SectionRenderManager.getInstance().update(name);
         src.sendSuccess(() -> msg(PREFIX + "rule.set", "Set %s.%s = %s", name, rule, value), true);
@@ -348,10 +333,15 @@ public final class SectionCommand {
                 String.format("#%08X", s.renderColor().rgba())), false);
         var access = SectionRulesManager.getInstance().getRuleAccess(s);
         src.sendSuccess(() -> msg(PREFIX + "info.rules_header", "  rules:"), false);
-        for (String rule : SECTION_RULES) {
-            Object value = access == null ? null : access.getRuleValue(rule);
+        boolean hasElements = false;
+        for (String rule : SectionRulesManager.getRegisteredRules()) {
+            if (access == null) continue;
+            Object value = access.getRuleValue(rule);
+            if (value == null) continue;
+            hasElements = true;
             src.sendSuccess(() -> msg(PREFIX + "info.rule_entry", "    %s = %s", rule, String.valueOf(value)), false);
         }
+        if (!hasElements) src.sendFailure(Component.literal("    nothing here :("));
         return 1;
     }
 

@@ -3,6 +3,7 @@ package cn.gcte.xts.features.section;
 import carpet.CarpetServer;
 import cn.gcte.xts.XTSExtensionServer;
 import cn.gcte.xts.api.sectionrule.v0.RuleAccess;
+import cn.gcte.xts.api.sectionrule.v0.SectionRulesManager;
 import cn.gcte.xts.api.sectionrule.v0.impl.SynchronizedRules;
 import cn.gcte.xts.api.section.v0.Section;
 import net.minecraft.world.level.storage.LevelResource;
@@ -23,7 +24,8 @@ public final class SectionRuleSupport {
 
     private static final String SECTIONS_DIR = "sections";
 
-    private SectionRuleSupport() {}
+    private SectionRuleSupport() {
+    }
 
     public static void loadSectionRules(BiConsumer<Section, RuleAccess> addSections) {
         if (CarpetServer.minecraft_server == null) return;
@@ -123,11 +125,13 @@ public final class SectionRuleSupport {
 
         try {
             return Integer.parseInt(raw);
-        } catch (NumberFormatException ignored) {}
+        } catch (NumberFormatException ignored) {
+        }
 
         try {
             return Double.parseDouble(raw);
-        } catch (NumberFormatException ignored) {}
+        } catch (NumberFormatException ignored) {
+        }
 
         return raw;
     }
@@ -135,12 +139,33 @@ public final class SectionRuleSupport {
     public static void registerObserver() {
         XTSExtensionServer.settingsManager().registerRuleObserver(
                 (source, changedRule, userInput) -> {
-                    if (changedRule.name().equals("enableSections") && ! (boolean) changedRule.value()) {
+                    if (changedRule.name().equals("enableSections") && !(boolean) changedRule.value()) {
                         SectionRenderManager.getInstance().stopAll();
                     } else {
                         SectionRenderManager.getInstance().reload();
                     }
                 }
         );
+    }
+
+    private static final String[] XTS = {
+            "creativeFlight"
+    };
+
+
+    private static final String[] TIS = {
+            "observerNoDetection"
+    };
+
+    public static void registerBuiltin() {
+        registerAll(XTS);
+    }
+
+    public static void registerTisSectionRules() {
+        registerAll(TIS);
+    }
+
+    private static void registerAll(final String @NotNull [] strings) {
+        for (final var s : strings) SectionRulesManager.register(s);
     }
 }

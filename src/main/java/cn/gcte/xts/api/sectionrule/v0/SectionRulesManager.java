@@ -4,6 +4,9 @@ import cn.gcte.xts.XTSExtensionServer;
 import cn.gcte.xts.api.section.v0.Section;
 import cn.gcte.xts.features.section.SectionRuleSupport;
 import cn.gcte.xts.rules.XTSRules;
+import com.google.common.collect.ImmutableList;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.ModContainer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
@@ -12,6 +15,8 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 import xiaotianmcx.corelib.lazy.Lazy;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -24,6 +29,7 @@ public final class SectionRulesManager {
     private final Map<String, Set<Section>> ruleToSection = new ConcurrentHashMap<>();
 
     private SectionRulesManager() {
+        registerFreeze();
         SectionRuleSupport.loadSectionRules(this::addSection);
     }
 
@@ -102,7 +108,35 @@ public final class SectionRulesManager {
         SectionRuleSupport.writeSectionRules(section, ruleAccess);
     }
 
-    public static final String[] SECTION_RULES = {
-            "observerNoDetection"
-    };
+    private static final List<String> registeredRules = new ArrayList<>();
+
+    static {
+        SectionRuleSupport.registerBuiltin();
+    }
+
+    public static void register(@NotNull String rule) {
+        if (registeredRule(rule)) throw new RuntimeException();
+        if (hasFrozen) throw new IllegalStateException();
+        registeredRules.add(rule);
+    }
+
+    public static boolean registeredRule(@NotNull String rule) {
+        return registeredRules.contains(rule);
+    }
+
+    public static @NotNull @Unmodifiable List<String> getRegisteredRules() {
+        return ImmutableList.copyOf(registeredRules);
+    }
+
+    private static volatile boolean hasFrozen = false;
+
+    private static void registerFreeze() {
+        for (ModContainer mod : FabricLoader.getInstance().getAllMods()) {
+            final String id = mod.getMetadata().getId();
+            switch (id) {
+                case "carpet-tis-addition" -> SectionRuleSupport.registerTisSectionRules();
+            }
+        }
+        hasFrozen = true;
+    }
 }
