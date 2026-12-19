@@ -1,5 +1,6 @@
 package cn.gcte.xts.mixin.creativefight;
 
+import cn.gcte.xts.api.sectionrule.v0.SectionRulesManager;
 import cn.gcte.xts.features.creativefight.XTSFuelAccess;
 import cn.gcte.xts.rules.XTSRules;
 import net.minecraft.core.component.DataComponents;
@@ -28,12 +29,21 @@ public abstract class ServerPlayerMixin implements XTSFuelAccess {
     private void xts$creativeFlightWithRockets(CallbackInfo ci) {
         ServerPlayer self = (ServerPlayer) (Object) this;
 
-        if (!XTSRules.creativeFlight()) {
+        final boolean flightRuleEnabled;
+        if (XTSRules.enabledSections()) {
+            final var o = SectionRulesManager.getInstance().getValue("creativeFlight", self.getX(), self.getY(), self.getZ(), self.level().dimension());
+            flightRuleEnabled = o != null && (boolean) o;
+        } else {
+            flightRuleEnabled = XTSRules.creativeFlight();
+        }
+
+        if (!flightRuleEnabled) {
             if (self.getAbilities().flying && self.gameMode.isSurvival()) {
                 xts$stopFlying(self, XTSRules.creativeFlightFallHasDamage());
             } else {
                 self.getAbilities().mayfly = self.isCreative() || self.isSpectator();
             }
+            onUpdateAbilities();
             return;
         }
 
@@ -50,6 +60,7 @@ public abstract class ServerPlayerMixin implements XTSFuelAccess {
                     self.getAbilities().mayfly = false;
                 }
             }
+            onUpdateAbilities();
             return;
         }
 
