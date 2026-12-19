@@ -1,6 +1,6 @@
-package cn.gcte.xts.api.rulesection.v0.impl;
+package cn.gcte.xts.api.sectionrule.v0.impl;
 
-import cn.gcte.xts.api.rulesection.v0.RuleAccess;
+import cn.gcte.xts.api.sectionrule.v0.RuleAccess;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

@@ -5,7 +5,7 @@ import carpet.api.settings.SettingsManager;
 import carpet.utils.Translations;
 import cn.gcte.xts.CarpetXTSAddition;
 import cn.gcte.xts.XTSExtensionServer;
-import cn.gcte.xts.api.rulesection.v0.SectionRulesManager;
+import cn.gcte.xts.api.sectionrule.v0.SectionRulesManager;
 import cn.gcte.xts.api.section.v0.Section;
 import cn.gcte.xts.api.section.v0.impl.AABBSection;
 import cn.gcte.xts.api.section.v0.impl.SphereSection;

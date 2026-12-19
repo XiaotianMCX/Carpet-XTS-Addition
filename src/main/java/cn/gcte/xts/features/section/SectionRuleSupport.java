@@ -1,13 +1,10 @@
 package cn.gcte.xts.features.section;
 
 import carpet.CarpetServer;
-import cn.gcte.xts.CarpetXTSAddition;
 import cn.gcte.xts.XTSExtensionServer;
-import cn.gcte.xts.api.rulesection.v0.RuleAccess;
-import cn.gcte.xts.api.rulesection.v0.impl.SynchronizedRules;
+import cn.gcte.xts.api.sectionrule.v0.RuleAccess;
+import cn.gcte.xts.api.sectionrule.v0.impl.SynchronizedRules;
 import cn.gcte.xts.api.section.v0.Section;
-import cn.gcte.xts.rules.XTSRules;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.world.level.storage.LevelResource;
 import org.jetbrains.annotations.NotNull;
 

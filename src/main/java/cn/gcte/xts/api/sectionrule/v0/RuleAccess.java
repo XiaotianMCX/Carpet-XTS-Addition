@@ -1,4 +1,4 @@
-package cn.gcte.xts.api.rulesection.v0;
+package cn.gcte.xts.api.sectionrule.v0;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

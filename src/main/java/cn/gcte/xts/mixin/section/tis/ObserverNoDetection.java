@@ -1,6 +1,6 @@
 package cn.gcte.xts.mixin.section.tis;
 
-import cn.gcte.xts.api.rulesection.v0.SectionRulesManager;
+import cn.gcte.xts.api.sectionrule.v0.SectionRulesManager;
 import cn.gcte.xts.rules.XTSRules;
 import com.moulberry.mixinconstraints.annotations.IfModLoaded;
 import net.minecraft.core.BlockPos;

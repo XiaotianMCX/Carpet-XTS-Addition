@@ -1,4 +1,4 @@
-package cn.gcte.xts.api.rulesection.v0;
+package cn.gcte.xts.api.sectionrule.v0;
 
 import cn.gcte.xts.XTSExtensionServer;
 import cn.gcte.xts.api.section.v0.Section;

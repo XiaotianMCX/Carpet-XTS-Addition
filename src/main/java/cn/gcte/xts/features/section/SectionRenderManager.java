@@ -1,7 +1,7 @@
 package cn.gcte.xts.features.section;
 
 import carpet.CarpetServer;
-import cn.gcte.xts.api.rulesection.v0.SectionRulesManager;
+import cn.gcte.xts.api.sectionrule.v0.SectionRulesManager;
 import cn.gcte.xts.api.section.v0.Section;
 import cn.gcte.xts.api.section.v0.impl.AABBSection;
 import cn.gcte.xts.api.section.v0.impl.SphereSection;
